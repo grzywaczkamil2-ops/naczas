@@ -299,7 +299,12 @@ textarea.msg:focus,.fld input:focus{border-color:var(--acc)}
 }
 @media (max-width:480px){
   .stage{padding:0 0 32px}
-  .intro{padding:14px 18px 6px;max-width:none}
+  .intro{padding:12px 18px 10px;max-width:none;white-space:nowrap}
+  .intro small{display:none}
+  .mobLink{white-space:nowrap}
+  .sbar{display:none}
+  .scroll{top:0;padding-top:6px}
+  .push{top:8px}
   .phone{width:100%;height:calc(100svh - 44px);border-radius:0;padding:0;box-shadow:none}
   .screenWrap{border-radius:0}
   .notch{display:none}
@@ -309,7 +314,7 @@ textarea.msg:focus,.fld input:focus{border-color:var(--acc)}
 </style>
 </head>
 <body>
-<div class="intro"><div class="dot"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>NaCzas <small>MVP · aplikacja dla rodziny</small><a class="mobLink" href="#sim">Pokaz krok po kroku ↓</a></div>
+<div class="intro"><div class="dot"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>NaCzas <small>MVP · aplikacja dla rodziny</small><a class="mobLink" href="#sim">Pokaz demo ↓</a></div>
 <div class="stage">
   <div class="phone" id="phone">
     <div class="screenWrap">
