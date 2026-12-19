@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NaCzas – aplikacja dla rodziny (MVP)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --page:#0E201C; --page2:#16302B; --pline:#2E4B44; --pink:#EEF4F1; --psoft:#9FB8B0;
+  --bg:#F3F6F4; --card:#FFFFFF; --ink:#10231F; --ink2:#4A5D58; --mute:#8A9A95; --line:#E2E9E6;
+  --teal:#0F6B5C; --teal2:#138A76; --tealS:#E2F1EC;
+  --amber:#E89A1C; --amberS:#FFF2DC;
+  --red:#D2453B; --redS:#FCE9E7;
+  --grey:#7C8B87; --greyS:#ECF0EE;
+  --r:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--page);color:var(--pink);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,select,textarea{font:inherit;color:inherit}
+.stage{min-height:100%;display:flex;align-items:flex-start;justify-content:center;gap:40px;padding:28px 20px 40px}
+.intro{position:fixed;left:24px;top:22px;display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;color:var(--pink)}
+.intro .dot{width:26px;height:26px;border-radius:50%;background:var(--teal2);display:grid;place-items:center}
+.intro small{font-weight:400;color:var(--psoft);margin-left:4px}
+
+/* ---------- phone ---------- */
+.phone{width:392px;height:830px;border-radius:50px;background:#071310;padding:11px;box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 1px #24403a;flex:none;position:relative}
+.screenWrap{position:relative;width:100%;height:100%;border-radius:40px;overflow:hidden;background:var(--bg);color:var(--ink)}
+.notch{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:110px;height:30px;border-radius:20px;background:#071310;z-index:30}
+.sbar{height:50px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 28px 6px;font-size:14px;font-weight:600;position:relative;z-index:5;background:var(--bg)}
+.sbar .ic{display:flex;gap:5px;align-items:center}
+.scroll{position:absolute;top:50px;bottom:78px;left:0;right:0;overflow-y:auto;overflow-x:hidden;padding:6px 16px 24px;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.tabbar{position:absolute;bottom:0;left:0;right:0;height:78px;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:8px 6px 18px;z-index:6}
+.tabbar button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:500;color:var(--mute)}
+.tabbar button.on{color:var(--teal)}
+.tabbar svg{width:23px;height:23px}
+
+/* ---------- app UI ---------- */
+.top{display:flex;justify-content:space-between;align-items:center;padding:8px 2px 14px}
+.hi{font-size:22px;font-weight:700;letter-spacing:-.02em}
+.sub{font-size:13px;color:var(--ink2);margin-top:2px;display:flex;align-items:center;gap:5px}
+.bell{width:42px;height:42px;border-radius:50%;background:#fff;border:1px solid var(--line);display:grid;place-items:center;position:relative}
+.bell svg{width:20px;height:20px}
+.badge{position:absolute;top:-3px;right:-3px;min-width:19px;height:19px;border-radius:10px;background:var(--red);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 5px;border:2px solid var(--bg)}
+.h3{font-size:13px;font-weight:600;color:var(--ink2);text-transform:uppercase;letter-spacing:.05em;margin:20px 4px 9px}
+.card{background:var(--card);border-radius:var(--r);padding:16px;border:1px solid var(--line)}
+.card+.card{margin-top:10px}
+.status{border-radius:22px;padding:18px;border:0;position:relative;overflow:hidden}
+.status .lab svg{width:15px;height:15px;flex:none}
+.status .lab{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;display:flex;align-items:center;gap:7px}
+.status .big{font-size:21px;font-weight:700;line-height:1.22;margin:8px 0 6px;letter-spacing:-.01em}
+.status .desc{font-size:14px;line-height:1.45;opacity:.9}
+.st-ok{background:var(--teal);color:#fff}
+.st-due{background:var(--amberS);color:#5B3A05;border:1px solid #F4D49A}
+.st-alert{background:var(--red);color:#fff}
+.st-off{background:var(--greyS);color:#2F3B38;border:1px solid #D5DDDA}
+.pulse{width:9px;height:9px;border-radius:50%;background:currentColor;position:relative}
+.pulse:after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid currentColor;opacity:.6;animation:pl 1.6s infinite}
+@keyframes pl{0%{transform:scale(.5);opacity:.8}100%{transform:scale(1.5);opacity:0}}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.btn{height:46px;border-radius:14px;font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 12px}
+.btn svg{width:18px;height:18px}
+.b-white{background:#fff;color:var(--red)}
+.b-ghost{background:rgba(255,255,255,.16);color:#fff}
+.b-teal{background:var(--teal);color:#fff}
+.b-line{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.b-soft{background:var(--tealS);color:var(--teal)}
+.b-full{grid-column:1/-1}
+.btn:active{transform:scale(.98)}
+.ack{margin-top:12px;font-size:13px;background:rgba(255,255,255,.16);border-radius:12px;padding:9px 11px;line-height:1.4}
+
+.tl{padding:6px 16px}
+.tli{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.tli:last-child{border-bottom:0}
+.tli .t{font-weight:700;font-size:16px;font-variant-numeric:tabular-nums}
+.tli .n{font-weight:600;font-size:14px}
+.tli .m{font-size:12.5px;color:var(--ink2);margin-top:2px;line-height:1.35}
+.chip{font-size:12px;font-weight:600;border-radius:20px;padding:5px 10px;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.c-ok{background:var(--tealS);color:var(--teal)}
+.c-late{background:var(--amberS);color:#8A5A07}
+.c-due{background:var(--amberS);color:#8A5A07}
+.c-alert{background:var(--redS);color:var(--red)}
+.c-miss{background:var(--redS);color:var(--red)}
+.c-up{background:var(--greyS);color:var(--grey)}
+.c-skip{background:var(--greyS);color:#56635F}
+.c-unk{background:var(--greyS);color:var(--grey)}
+
+.row{display:flex;align-items:center;gap:12px}
+.ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none}
+.ico svg{width:20px;height:20px}
+.i-teal{background:var(--tealS);color:var(--teal)}
+.i-amber{background:var(--amberS);color:var(--amber)}
+.i-red{background:var(--redS);color:var(--red)}
+.i-grey{background:var(--greyS);color:var(--grey)}
+.ttl{font-weight:600;font-size:15px}
+.sm{font-size:13px;color:var(--ink2);line-height:1.4}
+.xs{font-size:12px;color:var(--mute)}
+.grow{flex:1;min-width:0}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.kv div{background:var(--bg);border-radius:12px;padding:10px}
+.kv b{display:block;font-size:15px}
+.kv span{font-size:11.5px;color:var(--mute)}
+.link{color:var(--teal);font-weight:600;font-size:14px}
+.week{display:flex;gap:6px;align-items:flex-end;height:86px;margin-top:12px}
+.week .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end}
+.week .bar{width:100%;border-radius:8px;background:var(--teal2)}
+.week .col span{font-size:11px;color:var(--mute)}
+.bigpct{font-size:30px;font-weight:700;letter-spacing:-.02em}
+
+.list .it{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.list .it:last-child{border-bottom:0}
+.slots{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.slots span{font-size:11.5px;background:var(--bg);border-radius:8px;padding:3px 7px;color:var(--ink2)}
+.pill{width:12px;height:12px;border-radius:50%;flex:none}
+.stockbar{height:6px;border-radius:4px;background:var(--line);margin-top:7px;overflow:hidden}
+.stockbar i{display:block;height:100%;border-radius:4px}
+.timeRow{display:grid;grid-template-columns:1fr auto;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.timeRow:last-child{border-bottom:0}
+.timeRow input{border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:var(--bg);font-weight:600}
+
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px}
+.cal .hd{font-size:11px;color:var(--mute);text-align:center;padding-bottom:2px}
+.cal button{aspect-ratio:1;border-radius:10px;font-size:12.5px;font-weight:600;display:grid;place-items:center}
+.cal .sel{outline:2px solid var(--ink);outline-offset:1px}
+.legend{display:flex;gap:12px;margin-top:12px;font-size:11.5px;color:var(--ink2);flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.hbar{display:grid;grid-template-columns:86px 1fr 42px;gap:10px;align-items:center;font-size:13px;margin:9px 0}
+.hbar .tr{height:8px;background:var(--line);border-radius:5px;overflow:hidden}
+.hbar .tr i{display:block;height:100%;background:var(--teal2);border-radius:5px}
+.hbar b{text-align:right;font-size:13px}
+
+.chain .it{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.chain .it:last-child{border-bottom:0}
+.num{width:26px;height:26px;border-radius:50%;background:var(--tealS);color:var(--teal);font-size:13px;font-weight:700;display:grid;place-items:center;flex:none}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;color:#fff;flex:none}
+.mini{width:30px;height:30px;border-radius:9px;border:1px solid var(--line);display:grid;place-items:center;background:#fff}
+.mini svg{width:15px;height:15px}
+.sel2{border:1px solid var(--line);border-radius:10px;padding:7px 8px;background:var(--bg);font-size:13px;font-weight:600}
+.setrow{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);gap:12px}
+.setrow:last-child{border-bottom:0}
+.tg{width:48px;height:28px;border-radius:16px;background:#CBD5D2;position:relative;flex:none;transition:.2s}
+.tg:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.tg.on{background:var(--teal2)}
+.tg.on:after{left:23px}
+textarea.msg{width:100%;border:1px solid var(--line);border-radius:14px;padding:12px;min-height:76px;resize:none;background:var(--bg);font-size:14px;line-height:1.4}
+.quick{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 10px}
+.quick button{font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:6px 10px}
+.msgs .it{padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.msgs .it:last-child{border-bottom:0}
+.range{width:100%;accent-color:var(--teal)}
+.tag{font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:var(--amberS);color:#8A5A07;border-radius:6px;padding:2px 6px}
+
+/* sheets */
+.dim{position:absolute;inset:0;background:rgba(10,20,18,.45);z-index:40;opacity:0;pointer-events:none;transition:.25s}
+.dim.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:88%;background:#fff;border-radius:26px 26px 0 0;z-index:41;transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+.sheet.on{transform:none}
+.sheet .grab{width:40px;height:5px;border-radius:3px;background:#D5DDDA;margin:9px auto 4px;flex:none}
+.sheet .sh{display:flex;justify-content:space-between;align-items:center;padding:6px 18px 10px;flex:none}
+.sheet .sh b{font-size:18px}
+.sheet .sb{overflow-y:auto;padding:0 18px 26px}
+.fld{margin-bottom:13px}
+.fld label{display:block;font-size:12.5px;font-weight:600;color:var(--ink2);margin-bottom:6px}
+.fld input[type=text],.fld input[type=number]{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:var(--bg);font-size:15px}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.checks label{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:13.5px;font-weight:500;color:var(--ink);margin:0}
+.checks input{accent-color:var(--teal);width:17px;height:17px}
+.report{background:var(--bg);border-radius:14px;padding:14px;font-size:13px;line-height:1.55;white-space:pre-wrap;font-family:ui-monospace,Menlo,monospace}
+.refill{width:100%;border-collapse:collapse;font-size:12px}
+.refill th,.refill td{border:1px solid var(--line);padding:6px 4px;text-align:center;vertical-align:top}
+.refill th{background:var(--bg);font-weight:600}
+.refill td{color:var(--ink2);line-height:1.35}
+.callbox{text-align:center;padding:10px 0 4px}
+.callbox .av{width:84px;height:84px;font-size:30px;margin:6px auto 12px}
+.ringing{animation:ring 1.2s infinite}
+@keyframes ring{0%,100%{box-shadow:0 0 0 0 rgba(19,138,118,.45)}50%{box-shadow:0 0 0 16px rgba(19,138,118,0)}}
+
+/* push */
+.push{position:absolute;left:10px;right:10px;top:10px;z-index:50;background:rgba(255,255,255,.97);backdrop-filter:blur(10px);border-radius:20px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.22);display:flex;gap:11px;transform:translateY(-140%);transition:transform .35s cubic-bezier(.2,.8,.2,1);cursor:pointer}
+.push.on{transform:none}
+.push .appi{width:36px;height:36px;border-radius:9px;background:var(--teal);display:grid;place-items:center;flex:none;color:#fff}
+.push .appi svg{width:20px;height:20px}
+.push b{font-size:14px;display:block}
+.push p{font-size:13px;color:var(--ink2);line-height:1.35;margin-top:2px}
+.push .meta{font-size:11.5px;color:var(--mute);display:flex;justify-content:space-between}
+.toast{position:absolute;left:50%;bottom:92px;z-index:60;transform:translate(-50%,20px);background:var(--ink);color:#fff;font-size:13px;font-weight:500;border-radius:22px;padding:10px 16px;opacity:0;transition:.25s;white-space:nowrap;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.inbox .it{display:flex;gap:11px;padding:12px 0;border-bottom:1px solid var(--line)}
+.inbox .it:last-child{border-bottom:0}
+.inbox .unread{width:8px;height:8px;border-radius:50%;background:var(--teal2);margin-top:6px;flex:none}
+.empty{text-align:center;color:var(--mute);font-size:14px;padding:26px 0}
+
+/* ---------- home simulator ---------- */
+.sim{width:420px;flex:none;background:var(--page2);border:1px solid var(--pline);border-radius:28px;padding:22px;color:var(--pink);position:sticky;top:28px}
+.sim h2{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--psoft);display:flex;justify-content:space-between;align-items:center}
+.sim .note{font-size:12.5px;color:var(--psoft);line-height:1.45;margin-top:6px}
+.clock{display:flex;align-items:baseline;gap:12px;margin:16px 0 4px}
+.clock b{font-size:48px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.clock span{color:var(--psoft);font-size:14px}
+.ctrl{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.sb2{height:36px;padding:0 12px;border-radius:11px;background:#1F3D37;border:1px solid var(--pline);font-size:13px;font-weight:600;color:var(--pink);display:inline-flex;align-items:center;gap:6px}
+.sb2.on{background:var(--teal2);border-color:var(--teal2)}
+.sb2 svg{width:15px;height:15px}
+.disp{margin:20px 0 6px;background:linear-gradient(180deg,#E9EFEC,#CFDAD6);border-radius:26px;padding:16px 16px 14px;color:#203430;position:relative}
+.disp .top2{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:600;color:#4D625D;margin-bottom:12px}
+.disp .led{width:10px;height:10px;border-radius:50%;background:#8FA39E;display:inline-block;margin-right:6px;vertical-align:-1px}
+.disp .led.g{background:#22B573;box-shadow:0 0 8px #22B573}
+.disp .led.r{background:#E0483D}
+.comps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.comp{height:96px;border-radius:16px;background:#F6F9F8;border:2px solid #BFCBC7;display:flex;flex-direction:column;justify-content:space-between;padding:8px;position:relative;transition:.3s}
+.comp .cl{font-size:11px;font-weight:600;color:#4D625D}
+.comp .ct{font-size:16px;font-weight:700}
+.comp .pills{display:flex;gap:3px;flex-wrap:wrap}
+.comp .pills i{width:10px;height:10px;border-radius:50%}
+.comp.empty{background:#DCE4E1;border-style:dashed}
+.comp.empty .pills{opacity:0}
+.comp.ring{border-color:#22B573;background:#E3FAEE;animation:glow 1.2s infinite}
+.comp.ring.loud{border-color:#E0483D;background:#FFEDEB;animation:glow2 .9s infinite}
+@keyframes glow{50%{box-shadow:0 0 0 6px rgba(34,181,115,.25)}}
+@keyframes glow2{50%{box-shadow:0 0 0 7px rgba(224,72,61,.25)}}
+.speech{margin-top:12px;background:#fff;border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.4;color:#203430;min-height:42px;display:flex;gap:8px;align-items:flex-start}
+.speech svg{width:17px;height:17px;flex:none;margin-top:1px;color:var(--teal)}
+.take{width:100%;height:54px;border-radius:16px;background:var(--amber);color:#2A1A00;font-weight:700;font-size:16px;margin-top:14px;display:flex;align-items:center;justify-content:center;gap:8px}
+.take:disabled{opacity:.45;cursor:default}
+.take svg{width:20px;height:20px}
+.toggles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.log{margin-top:16px;border-top:1px solid var(--pline);padding-top:12px;max-height:170px;overflow:auto;font-size:12.5px;color:var(--psoft);line-height:1.6;scrollbar-width:thin}
+.log b{color:var(--pink);font-weight:600;font-variant-numeric:tabular-nums;margin-right:6px}
+.reset{font-size:12px;color:var(--psoft);text-decoration:underline;margin-top:10px}
+
+@media (max-width:900px){
+  .stage{flex-direction:column;align-items:center;padding:12px 10px 30px;gap:18px}
+  .intro{position:static;margin-bottom:-4px}
+  .sim{width:100%;max-width:420px;position:static}
+}
+@media (max-width:480px){
+  .stage{padding:0 0 24px}
+  .intro{padding:12px 16px 0}
+  .phone{width:100%;height:calc(100svh - 10px);border-radius:0;padding:0;box-shadow:none}
+  .screenWrap{border-radius:0}
+  .notch{display:none}
+  .sim{border-radius:22px;width:calc(100% - 20px)}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="intro"><div class="dot"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>NaCzas <small>MVP · aplikacja dla rodziny</small></div>
+<div class="stage">
+  <div class="phone" id="phone">
+    <div class="screenWrap">
+      <div class="notch"></div>
+      <div class="sbar"><span id="sbTime">12:52</span><span class="ic">
+        <svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="#10231F"/><rect x="4.5" y="5" width="3" height="6" rx="1" fill="#10231F"/><rect x="9" y="2.5" width="3" height="8.5" rx="1" fill="#10231F"/><rect x="13.5" y="0" width="3" height="11" rx="1" fill="#10231F"/></svg>
+        <svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3" fill="none" stroke="#10231F" opacity=".4"/><rect x="2" y="2" width="16" height="8" rx="1.6" fill="#10231F"/><rect x="22.5" y="4" width="1.8" height="4" rx=".9" fill="#10231F" opacity=".4"/></svg></span></div>
+      <div class="scroll" id="scr"></div>
+      <nav class="tabbar" id="tabs"></nav>
+      <div class="push" id="push"></div>
+      <div class="toast" id="toast"></div>
+      <div class="dim" id="dim" data-act="closeSheet"></div>
+      <div class="sheet" id="sheet"><div class="grab"></div><div class="sh"><b id="shT"></b><button class="mini" data-act="closeSheet" aria-label="Zamknij"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="sb" id="shB"></div></div>
+    </div>
+  </div>
+
+  <aside class="sim" id="sim"></aside>
+</div>
+
+<script>
+/* ================= icons ================= */
+const P={
+ home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+ list:'<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+ cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ more:'<circle cx="12" cy="8" r="3.2"/><path d="M5.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/>',
+ bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>',
+ phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+ check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+ x:'<path d="M6 6l12 12M18 6L6 18"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ wifi:'<path d="M2 8.5a15 15 0 0 1 20 0M5 12a10.5 10.5 0 0 1 14 0M8.5 15.5a5.5 5.5 0 0 1 7 0"/><circle cx="12" cy="19" r="1.2" fill="currentColor"/>',
+ pill:'<rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-35 12 12)"/><path d="M9.5 8.5l5 7"/>',
+ users:'<circle cx="9" cy="8" r="3"/><path d="M3 19c.6-3 3-4.5 6-4.5s5.4 1.5 6 4.5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.6c2.3.1 4.2 1.4 4.8 3.9"/>',
+ msg:'<path d="M4 5h16v11H9l-5 4z"/>',
+ cart:'<path d="M3 4h2l2.2 11h10.6L20 7H6.2"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/>',
+ spk:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ up:'<path d="M6 15l6-6 6 6"/>',
+ down:'<path d="M6 9l6 6 6-6"/>',
+ chev:'<path d="M9 6l6 6-6 6"/>',
+ play:'<path d="M7 5l12 7-12 7z" fill="currentColor"/>',
+ pause:'<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/>',
+ box:'<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',
+ doc:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+ bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+ pin:'<path d="M12 21s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+ heart:'<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
+};
+const I=(n,sw=2)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${P[n]}</svg>`;
+
+/* ================= helpers ================= */
+const pad=n=>String(n).padStart(2,'0');
+const DOW=['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'];
+const DOWS=['Nd','Pn','Wt','Śr','Cz','Pt','So'];
+const MON=['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'];
+const dk=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const fromDk=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const toMin=t=>{const[a,b]=t.split(':').map(Number);return a*60+b};
+const hm=m=>`${pad(Math.floor(m/60)%24)}:${pad(m%60)}`;
+const TIMES_EXTRA=t=>(toMin(t)%30?[t]:[]);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+/* ================= state ================= */
+const SKEY='naczas-rodzina-v2';
+let S;
+const COLORS=['#2E9C86','#E89A1C','#6B7FD7','#D2453B','#9B6BC2','#3D8FD1','#C27A3E'];
+
+function freshState(){
+  const now=new Date(); now.setHours(12,52,0,0);
+  const st={
+    now:now.getTime(),
+    me:{name:'Kasia'},
+    senior:{name:'Halina',call:'Mama',city:'Kielce',dist:'180 km'},
+    slots:[{k:'rano',l:'Rano',t:'08:00'},{k:'poludnie',l:'Południe',t:'13:00'},{k:'wieczor',l:'Wieczór',t:'19:00'},{k:'noc',l:'Przed snem',t:'22:00'}],
+    meds:[
+      {id:1,name:'Metformina',dose:'500 mg',slots:['rano','wieczor'],food:true,stock:24,note:'po posiłku',color:COLORS[0]},
+      {id:2,name:'Bisoprolol',dose:'5 mg',slots:['rano'],food:false,stock:21,note:'',color:COLORS[1]},
+      {id:3,name:'Acard',dose:'75 mg',slots:['poludnie'],food:true,stock:6,note:'po obiedzie',color:COLORS[2]},
+      {id:4,name:'Witamina D3',dose:'2000 j.m.',slots:['poludnie'],food:true,stock:48,note:'',color:COLORS[4]},
+      {id:5,name:'Amlodypina',dose:'5 mg',slots:['wieczor'],food:false,stock:17,note:'',color:COLORS[3]},
+      {id:6,name:'Atorwastatyna',dose:'20 mg',slots:['noc'],food:false,stock:30,note:'',color:COLORS[5]},
+    ],
+    chain:[
+      {id:'me',name:'Kasia (Ty)',rel:'córka · Warszawa',color:'#0F6B5C',phone:'+48 600 100 200'},
+      {id:'zb',name:'Pan Zbigniew',rel:'sąsiad · drzwi obok',color:'#E89A1C',phone:'+48 600 300 400'},
+      {id:'tk',name:'Tomek',rel:'brat · Kraków',color:'#6B7FD7',phone:'+48 600 500 600'},
+    ],
+    esc:{repeat:10,notify:30,neighbor:60,miss:120},
+    settings:{everyDose:false,quietNight:true,volume:70,sound:true},
+    device:{online:true,battery:86,offSince:null,lastSync:null},
+    cassetteUntil:null,
+    doses:{}, fired:{}, ack:{}, queue:[],
+    inbox:[], log:[], msgs:[], orders:{},
+    tab:'home', selDay:null, playing:false, speed:1, stockWarned:{}
+  };
+  // cassette: filled until Tuesday evening
+  const c=new Date(now); c.setDate(c.getDate()+3); st.cassetteUntil=dk(c)+' 19:00';
+  // history 34 days
+  const r=mulberry(20261219);
+  for(let i=34;i>=1;i--){
+    const d=new Date(now); d.setDate(d.getDate()-i); const key=dk(d); st.doses[key]={};
+    st.slots.forEach(s=>{
+      if(!st.meds.some(m=>m.slots.includes(s.k)))return;
+      const x=r(); const base=toMin(s.t);
+      let rec;
+      if(x<0.86) rec={st:'taken',at:hm(base+Math.floor(r()*22)),late:false};
+      else if(x<0.95) rec={st:'taken',at:hm(base+31+Math.floor(r()*50)),late:true};
+      else if(x<0.975) rec={st:'skipped',why:'wizyta u lekarza'};
+      else rec={st:'missed'};
+      if(i===6&&s.k==='poludnie') rec={st:'missed'};
+      st.doses[key][s.k]=rec;
+    });
+  }
+  const t=dk(now); st.doses[t]={rano:{st:'taken',at:'08:06',late:false}};
+  st.log.push({t:'08:00',x:'Dozownik: światło + komunikat (Rano)'},{t:'08:06',x:'Mama wyjęła leki z przegródki „Rano”'});
+  st.inbox.push(
+    {id:1,ts:now.getTime()-4*3600e3-46*60e3,kind:'ok',title:'Mama wzięła leki poranne',body:'08:06 · Metformina, Bisoprolol',read:true},
+    {id:2,ts:now.getTime()-20*3600e3,kind:'info',title:'Tygodniowe podsumowanie',body:'Ostatnie 7 dni: 26 z 28 dawek na czas.',read:true}
+  );
+  st.msgs.push({ts:now.getTime()-26*3600e3,text:'Mamo, w niedzielę przyjeżdżam o 14, ugotuj pierogi 🙂',heard:'wczoraj 10:41'});
+  return st;
+}
+function load(){try{const j=localStorage.getItem(SKEY);if(j){S=JSON.parse(j);return}}catch(e){}S=freshState()}
+function save(){try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}}
+load();
+
+/* ================= domain ================= */
+const nowD=()=>new Date(S.now);
+const today=()=>dk(nowD());
+const nowMin=()=>{const d=nowD();return d.getHours()*60+d.getMinutes()};
+const medsFor=k=>S.meds.filter(m=>m.slots.includes(k));
+const slotBy=k=>S.slots.find(s=>s.k===k);
+const perDay=m=>m.slots.length;
+const daysLeft=m=>Math.floor(m.stock/Math.max(1,perDay(m)));
+const timeStr=ts=>{const d=new Date(ts);return hm(d.getHours()*60+d.getMinutes())};
+const dayLabel=ts=>{const d=new Date(ts),n=nowD();const a=dk(d),b=dk(n);if(a===b)return'dziś';const y=new Date(n);y.setDate(y.getDate()-1);if(a===dk(y))return'wczoraj';return`${d.getDate()} ${MON[d.getMonth()]}`};
+
+function slotState(day,s){
+  if(!medsFor(s.k).length) return {st:'none'};
+  const rec=S.doses[day]&&S.doses[day][s.k];
+  if(rec) return rec;
+  const td=today();
+  if(day<td) return {st:'missed'};
+  if(day>td) return {st:'up'};
+  const m=nowMin()-toMin(s.t);
+  if(m<0) return {st:'up',in:-m};
+  if(!S.device.online && S.device.offSince!=null && S.device.offSince<=S.now) return {st:'unk',m};
+  if(m<S.esc.notify) return {st:'due',m};
+  if(m<S.esc.miss) return {st:'alert',m};
+  return {st:'missed'};
+}
+function setRec(day,k,rec){(S.doses[day]=S.doses[day]||{})[k]=rec}
+
+let nid=Date.now();
+function notify(kind,title,body,opts={}){
+  const n={id:++nid,ts:S.now,kind,title,body,read:false,...opts};
+  S.inbox.unshift(n); S.inbox=S.inbox.slice(0,60);
+  if(!opts.silent) showPush(n);
+}
+function hlog(x){S.log.unshift({t:hm(nowMin()),x});S.log=S.log.slice(0,80)}
+
+function speak(text){
+  showSpeech(text);
+  if(!S.settings.sound) return;
+  try{const u=new SpeechSynthesisUtterance(text);u.lang='pl-PL';u.volume=S.settings.volume/100;u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
+}
+let speechTxt='';
+function showSpeech(t){speechTxt=t}
+
+function fire(key){if(S.fired[key])return false;S.fired[key]=1;return true}
+
+/* one simulated minute */
+function step(){
+  S.now+=60000;
+  const d=nowD(), day=dk(d), nm=nowMin();
+  // previous day spill-over (e.g. 22:00 + 120 min)
+  const y=new Date(d);y.setDate(y.getDate()-1);const yd=dk(y);
+  S.slots.forEach(s=>{
+    if(!medsFor(s.k).length)return;
+    if(!(S.doses[yd]&&S.doses[yd][s.k])&&nm+1440-toMin(s.t)>=S.esc.miss&&toMin(s.t)+S.esc.miss>=1440){
+      if(S.device.online){setRec(yd,s.k,{st:'missed'});notify('alert',`Dawka z ${s.t} pominięta`,`${S.senior.call} nie wyjęła leków (${s.l.toLowerCase()}).`)}
+    }
+  });
+  if(!S.device.online){
+    if(S.device.offSince!=null && (S.now-S.device.offSince)>=15*60000 && fire('off'+S.device.offSince))
+      notify('warn','Dozownik nie łączy się z siecią','Od 15 min brak sygnału. Leki działają normalnie, ale nie widzisz statusu. Sprawdź router lub zadzwoń do mamy.');
+  }
+  S.slots.forEach(s=>{
+    if(!medsFor(s.k).length)return;
+    if(S.doses[day]&&S.doses[day][s.k])return;
+    const m=nm-toMin(s.t); if(m<0)return;
+    const key=day+s.k, ack=S.ack[key];
+    const meds=medsFor(s.k).map(x=>x.name).join(', ');
+    if(m===0&&fire(key+'r0')){hlog(`Dozownik: światło + głos (${s.l})`);speak(`Pani ${S.senior.name}, czas na leki. ${s.l}. Proszę wyjąć leki z podświetlonej przegródki.`)}
+    if(m===S.esc.repeat&&fire(key+'r1')){hlog(`Powtórne przypomnienie, głośniej (${s.l})`);speak(`Pani ${S.senior.name}, przypominam o lekach. Przegródka ${s.l.toLowerCase()} czeka.`)}
+    if(!S.device.online)return; // brak danych → bez fałszywych alarmów
+    if(m===S.esc.notify&&fire(key+'n')){
+      hlog(`Powiadomiono: ${S.chain[0].name}`);
+      notify('alert',`${S.senior.call} nie wzięła leków z ${s.t}`,`Dozownik przypomina od ${S.esc.notify} min. ${meds}.`,{slot:s.k,day});
+    }
+    if(m===S.esc.neighbor&&!ack&&fire(key+'b')){
+      const c=S.chain[1];
+      if(c){hlog(`SMS do: ${c.name} – „proszę zajrzeć do p. ${S.senior.name}”`);notify('info',`Poproszono o pomoc: ${c.name}`,`Brak reakcji przez ${S.esc.neighbor} min — wysłaliśmy SMS z prośbą o zajrzenie do mamy.`)}
+    }
+    if(m===S.esc.neighbor+30&&!ack&&fire(key+'c')){
+      const c=S.chain[2];
+      if(c){hlog(`Powiadomiono: ${c.name}`)}
+    }
+    if(m>=S.esc.miss&&fire(key+'x')){
+      setRec(day,s.k,{st:'missed'});hlog(`Dawka ${s.t} oznaczona jako pominięta`);
+      notify('alert',`Dawka z ${s.t} pominięta`,`${meds} — nie wyjęto z dozownika w ciągu 2 godzin. Przegródka została zablokowana, żeby mama nie wzięła podwójnie.`);
+    }
+  });
+  // cassette
+  if(S.cassetteUntil){
+    const [cd,ct]=S.cassetteUntil.split(' ');const left=(fromDk(cd).getTime()+toMin(ct)*60000-S.now)/36e5;
+    if(left<=36&&left>0&&fire('cas'+S.cassetteUntil))notify('warn','Kasetka w dozowniku kończy się za ~1,5 dnia',`Napełniona do: ${niceDay(cd)} ${ct}. Kto może napełnić? Możesz poprosić Tomka albo sąsiada.`,{act:'refill'});
+  }
+  // battery drain a bit when offline power
+  if(d.getMinutes()===0&&S.device.online&&S.device.battery<100&&S.device.battery>=0){}
+}
+function niceDay(day){const d=fromDk(day);return `${DOW[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}`}
+
+function advance(mins){for(let i=0;i<mins;i++)step();save();renderAll()}
+
+function nextSlotGap(){
+  const nm=nowMin();const ts=S.slots.filter(s=>medsFor(s.k).length).map(s=>toMin(s.t)).sort((a,b)=>a-b);
+  for(const t of ts) if(t>nm) return t-nm;
+  return 1440-nm+ts[0];
+}
+
+/* the senior takes pills from the dispenser */
+function takePills(){
+  const day=today();
+  const cand=S.slots.filter(s=>{const x=slotState(day,s);return x.st==='due'||x.st==='alert'||x.st==='unk'||(x.st==='up'&&x.in<=60)});
+  if(!cand.length)return;
+  const s=cand[0], m=nowMin()-toMin(s.t);
+  const rec={st:'taken',at:hm(nowMin()),late:m>=S.esc.notify,early:m<0};
+  medsFor(s.k).forEach(x=>x.stock=Math.max(0,x.stock-1));
+  hlog(`${S.senior.call} wyjęła leki z przegródki „${s.l}”`);
+  speak('Dziękuję. Leki wzięte. Miłego dnia.');
+  if(!S.device.online){S.queue.push({day,k:s.k,rec});hlog('Zapisano lokalnie – wyślę po odzyskaniu sieci');save();renderAll();return}
+  setRec(day,s.k,rec);
+  const meds=medsFor(s.k).map(x=>x.name).join(', ');
+  if(rec.late||S.ack[day+s.k]) notify('ok',`${S.senior.call} wzięła leki z ${s.t}`,`${rec.at} · ${meds}. Wszystko w porządku.`);
+  else notify('ok',`${S.senior.call} wzięła leki (${s.l.toLowerCase()})`,`${rec.at} · ${meds}`,{silent:!S.settings.everyDose});
+  checkStock();
+  save();renderAll();
+}
+function checkStock(){
+  S.meds.forEach(m=>{const d=daysLeft(m);if(d<=7&&!S.stockWarned[m.id]&&!S.orders[m.id]){S.stockWarned[m.id]=1;notify('warn',`Kończy się ${m.name}`,`Zostało ${m.stock} tabl. — wystarczy na ${d} dni. Zarezerwuj w aptece koło mamy.`,{act:'order',med:m.id})}});
+}
+
+/* ================= rendering: phone ================= */
+const scr=document.getElementById('scr');
+const TABS=[['home','Start','home'],['plan','Plan leków','list'],['hist','Historia','cal'],['more','Rodzina','users']];
+function renderTabs(){document.getElementById('tabs').innerHTML=TABS.map(([k,l,i])=>`<button class="${S.tab===k?'on':''}" data-act="tab" data-v="${k}">${I(i,S.tab===k?2.3:1.9)}${l}</button>`).join('')}
+
+function chip(x,s){
+  switch(x.st){
+    case 'taken':return x.late?`<span class="chip c-late">${I('check',2.6).replace('<svg','<svg width="12" height="12"')}${x.at} · później</span>`:`<span class="chip c-ok">${I('check',2.6).replace('<svg','<svg width="12" height="12"')}${x.at}</span>`;
+    case 'missed':return`<span class="chip c-miss">Pominięte</span>`;
+    case 'skipped':return`<span class="chip c-skip">Wyjaśnione</span>`;
+    case 'due':return`<span class="chip c-due">Przypomina · ${x.m} min</span>`;
+    case 'alert':return`<span class="chip c-alert">Brak reakcji · ${x.m} min</span>`;
+    case 'unk':return`<span class="chip c-unk">Brak danych</span>`;
+    case 'up':return`<span class="chip c-up">${x.in!=null&&x.in<=90?'za '+x.in+' min':'Później'}</span>`;
+    default:return'';
+  }
+}
+
+function statusCard(){
+  const day=today(), name=S.senior.call;
+  const states=S.slots.map(s=>({s,x:slotState(day,s)})).filter(o=>o.x.st!=='none');
+  if(!S.device.online){
+    const since=S.device.offSince?timeStr(S.device.offSince):'';
+    return `<div class="status st-off"><div class="lab">${I('wifi')} Dozownik offline</div><div class="big">Brak połączenia od ${since}</div><div class="desc">Dozownik dalej przypomina i wydaje leki — po prostu nie wysyła nam teraz statusu. Zsynchronizuje się, gdy wróci internet.</div>
+    <div class="acts"><button class="btn b-teal" data-act="call">${I('phone')}Zadzwoń</button><button class="btn b-line" data-act="tip">Co sprawdzić?</button></div></div>`;
+  }
+  const al=states.find(o=>o.x.st==='alert');
+  if(al){
+    const key=day+al.s.k, ack=S.ack[key];
+    const meds=medsFor(al.s.k).map(m=>m.name).join(', ');
+    const nb=S.chain[1];
+    const nbDone=al.x.m>=S.esc.neighbor&&!ack;
+    return `<div class="status st-alert"><div class="lab"><span class="pulse"></span> Wymaga uwagi</div>
+      <div class="big">${name} nie wzięła leków z ${al.s.t}</div>
+      <div class="desc">Dozownik świeci i przypomina głosowo od ${al.x.m} min. W przegródce: ${esc(meds)}.</div>
+      ${ack?`<div class="ack">${I('check',2.4).replace('<svg','<svg width="14" height="14" style="vertical-align:-2px;margin-right:4px"')}${esc(ack.txt)}</div>`:
+       nbDone?`<div class="ack">SMS do: ${esc(nb.name)} wysłany o ${hm(toMin(al.s.t)+S.esc.neighbor)}.</div>`:
+       `<div class="ack">Za ${S.esc.neighbor-al.x.m} min automatycznie poprosimy: ${esc(nb?nb.name:'—')}.</div>`}
+      <div class="acts"><button class="btn b-white" data-act="call">${I('phone')}Zadzwoń</button><button class="btn b-ghost" data-act="askNb" data-v="${al.s.k}">Poproś sąsiada</button><button class="btn b-ghost b-full" data-act="explain" data-v="${al.s.k}">Wiem, co się dzieje — wyjaśnij</button></div></div>`;
+  }
+  const du=states.find(o=>o.x.st==='due');
+  if(du){
+    return `<div class="status st-due"><div class="lab"><span class="pulse"></span> Teraz u mamy</div>
+      <div class="big">Dozownik przypomina o lekach z ${du.s.t}</div>
+      <div class="desc">Od ${du.x.m} min. To normalne — zwykle mama potrzebuje kilku minut. Powiadomimy Cię, jeśli nie zareaguje w ciągu ${S.esc.notify} min.</div></div>`;
+  }
+  const next=states.find(o=>o.x.st==='up');
+  const taken=states.filter(o=>o.x.st==='taken').length, past=states.filter(o=>o.x.st!=='up').length;
+  const missed=states.filter(o=>o.x.st==='missed').length;
+  const last=states.filter(o=>o.x.st==='taken').pop();
+  return `<div class="status st-ok"><div class="lab">${I('check',2.6).replace('<svg','<svg width="15" height="15"')} ${missed?'Teraz spokojnie':'Wszystko w porządku'}</div>
+    <div class="big">${past===0?`Dziś jeszcze bez leków — pierwsze o ${next.s.t}`:missed?`${taken} z ${past} dzisiejszych dawek wzięte`:`${name} wzięła wszystkie dotychczasowe leki`}</div>
+    <div class="desc">${last?`Ostatnio: ${last.x.at} (${last.s.l.toLowerCase()}). `:''}${next?`Następne: <b>${next.s.t}</b> · ${esc(medsFor(next.s.k).map(m=>m.name).join(', '))}.`:'Na dziś to już wszystko.'}</div></div>`;
+}
+
+function timeline(day){
+  const items=S.slots.filter(s=>medsFor(s.k).length).map(s=>{
+    const x=slotState(day,s);
+    const meds=medsFor(s.k).map(m=>`${m.name} ${m.dose}`).join(' · ');
+    return `<div class="tli"><div class="t">${s.t}</div><div><div class="n">${s.l}</div><div class="m">${esc(meds)}${x.why?`<br><i>${esc(x.why)}</i>`:''}</div></div><div>${chip(x,s)}</div></div>`;
+  }).join('');
+  return `<div class="card tl">${items}</div>`;
+}
+
+function weekStats(days=7,endOffset=0){
+  let ok=0,tot=0;const per=[];
+  for(let i=days-1+endOffset;i>=endOffset;i--){
+    const d=nowD();d.setDate(d.getDate()-i);const key=dk(d);let o=0,t=0;
+    S.slots.forEach(s=>{if(!medsFor(s.k).length)return;const x=slotState(key,s);if(x.st==='up'||x.st==='due'||x.st==='unk')return;if(x.st==='skipped')return;t++;if(x.st==='taken'&&!x.late)o++;else if(x.st==='taken')o+=.5;});
+    ok+=o;tot+=t;per.push({d,o,t});
+  }
+  return{pct:tot?Math.round(ok/tot*100):100,per,ok,tot};
+}
+
+function home(){
+  const d=nowD();
+  const dev=S.device, cas=S.cassetteUntil?S.cassetteUntil.split(' '):null;
+  const low=S.meds.filter(m=>daysLeft(m)<=7).sort((a,b)=>daysLeft(a)-daysLeft(b));
+  const w=weekStats(7);
+  const unread=S.inbox.filter(n=>!n.read).length;
+  return `
+  <div class="top"><div><div class="hi">Cześć, ${esc(S.me.name)}</div><div class="sub">${I('pin').replace('<svg','<svg width="13" height="13"')} ${esc(S.senior.call)} · ${esc(S.senior.city)} · ${esc(S.senior.dist)} od Ciebie</div></div>
+  <button class="bell" data-act="inbox" aria-label="Powiadomienia">${I('bell')}${unread?`<span class="badge">${unread}</span>`:''}</button></div>
+  ${statusCard()}
+  <div class="h3">Dziś · ${DOW[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}</div>
+  ${timeline(today())}
+  ${low.length?`<div class="h3">Do zrobienia</div>`+low.map(m=>{const o=S.orders[m.id];return `<div class="card"><div class="row"><div class="ico ${o?'i-teal':'i-amber'}">${I(o?'box':'cart')}</div><div class="grow"><div class="ttl">${o?`${esc(m.name)} — zarezerwowane`:`Kończy się ${esc(m.name)}`}</div><div class="sm">${o?esc(o):`Zostało ${m.stock} tabl., wystarczy na ${daysLeft(m)} dni`}</div></div>${o?(o.startsWith('Gotowe')?`<button class="btn b-soft" style="height:38px" data-act="pickup" data-v="${m.id}">Odebrane</button>`:''):`<button class="btn b-teal" style="height:38px" data-act="order" data-v="${m.id}">Zamów</button>`}</div></div>`}).join(''):''}
+  <div class="h3">Dozownik u mamy</div>
+  <div class="card"><div class="row"><div class="ico ${dev.online?'i-teal':'i-grey'}">${I('wifi')}</div><div class="grow"><div class="ttl">${dev.online?'Online':'Offline'}</div><div class="sm">${dev.online?'Ostatni sygnał: przed chwilą':'Ostatni sygnał: '+timeStr(dev.offSince)}</div></div><button class="link" data-act="tab" data-v="more">Ustawienia</button></div>
+  <div class="kv"><div><b>${dev.battery}%</b><span>bateria awaryjna</span></div><div><b>${S.settings.volume}%</b><span>głośność</span></div><div><b>${cas?DOWS[fromDk(cas[0]).getDay()]+' '+cas[1]:'—'}</b><span>kasetka do</span></div></div></div>
+  <div class="h3">Ostatnie 7 dni</div>
+  <div class="card"><div class="row" style="justify-content:space-between;align-items:flex-end"><div><div class="bigpct">${w.pct}%</div><div class="sm">dawek wziętych na czas</div></div><button class="link" data-act="tab" data-v="hist">Historia ${I('chev').replace('<svg','<svg width="14" height="14" style="vertical-align:-2px"')}</button></div>
+  <div class="week">${w.per.map(p=>{const pc=p.t?p.o/p.t:1;return`<div class="col"><div class="bar" style="height:${Math.max(8,pc*62)}px;background:${pc>=.99?'var(--teal2)':pc>=.7?'#7FC4B3':'var(--amber)'}"></div><span>${DOWS[p.d.getDay()]}</span></div>`}).join('')}</div></div>
+  <div class="h3">Wiadomość do mamy</div>
+  <div class="card"><div class="row"><div class="ico i-teal">${I('spk')}</div><div class="grow"><div class="ttl">Dozownik przeczyta ją na głos</div><div class="sm">Mama potwierdza przyciskiem, że usłyszała.</div></div></div><button class="btn b-soft" style="width:100%;margin-top:12px" data-act="tab" data-v="more" data-scroll="msg">Napisz wiadomość</button></div>
+  <div style="height:6px"></div>`;
+}
+
+function plan(){
+  return `<div class="top"><div><div class="hi">Plan leków</div><div class="sub">Zmiany trafiają do dozownika od razu</div></div></div>
+  <div class="h3">Pory dnia</div>
+  <div class="card" style="padding:6px 16px">${S.slots.map(s=>`<div class="timeRow"><div><div class="ttl">${s.l}</div><div class="xs">${medsFor(s.k).length} ${medsFor(s.k).length===1?'lek':'leki'}</div></div><select class="sel2" style="font-size:15px;padding:8px 10px" data-act="slotTime" data-v="${s.k}">${Array.from({length:38},(_,i)=>hm(300+i*30)).concat(TIMES_EXTRA(s.t)).sort().map(t=>`<option ${t===s.t?'selected':''}>${t}</option>`).join('')}</select></div>`).join('')}</div>
+  <div class="h3" style="display:flex;justify-content:space-between;align-items:center">Leki (${S.meds.length})<button class="link" style="text-transform:none;letter-spacing:0" data-act="editMed" data-v="new">+ Dodaj lek</button></div>
+  <div class="card list" style="padding:4px 16px">${S.meds.map(m=>{const d=daysLeft(m);const c=d<=7?'var(--amber)':'var(--teal2)';return `<button class="it" style="width:100%;text-align:left" data-act="editMed" data-v="${m.id}"><span class="pill" style="background:${m.color}"></span><div class="grow"><div class="ttl">${esc(m.name)} <span class="xs" style="font-weight:500">${esc(m.dose)}</span></div><div class="slots">${m.slots.map(k=>`<span>${slotBy(k).l} ${slotBy(k).t}</span>`).join('')}${m.food?'<span>z jedzeniem</span>':''}</div><div class="stockbar"><i style="width:${Math.min(100,d/30*100)}%;background:${c}"></i></div><div class="xs" style="margin-top:4px">${m.stock} tabl. · na ${d} dni${S.orders[m.id]?' · zamówione':''}</div></div>${I('chev').replace('<svg','<svg width="18" height="18" style="color:var(--mute)"')}</button>`}).join('')}</div>
+  <div class="h3">Kasetka w dozowniku</div>
+  <div class="card"><div class="row"><div class="ico i-teal">${I('box')}</div><div class="grow"><div class="ttl">Napełniona do: ${S.cassetteUntil?niceDay(S.cassetteUntil.split(' ')[0])+', '+S.cassetteUntil.split(' ')[1]:'—'}</div><div class="sm">Kasetka mieści 7 dni × 4 pory. Napełnia osoba na miejscu albo apteka.</div></div></div>
+  <div class="acts"><button class="btn b-line" data-act="refill">Instrukcja napełniania</button><button class="btn b-soft" data-act="askRefill">Poproś o napełnienie</button></div></div>
+  <div style="height:6px"></div>`;
+}
+
+function hist(){
+  const w30=weekStats(30), w7=weekStats(7), wp=weekStats(7,7);
+  const diff=w7.pct-wp.pct;
+  // calendar: 5 weeks ending this week
+  const n=nowD(); const end=new Date(n); end.setDate(end.getDate()+(7-((n.getDay()+6)%7)-1));
+  const start=new Date(end); start.setDate(start.getDate()-34);
+  const sel=S.selDay||today();
+  let cells='';
+  for(let i=0;i<35;i++){
+    const d=new Date(start);d.setDate(d.getDate()+i);const key=dk(d);
+    let bg='#F1F4F3',fg='var(--mute)';
+    if(key<=today()&&S.doses[key]!==undefined||key===today()){
+      let o=0,t=0;S.slots.forEach(s=>{if(!medsFor(s.k).length)return;const x=slotState(key,s);if(['up','due','unk'].includes(x.st)||x.st==='skipped')return;t++;if(x.st==='taken'&&!x.late)o++;else if(x.st==='taken')o+=.5});
+      const pc=t?o/t:1;
+      if(t){bg=pc>=.99?'#138A76':pc>=.74?'#7FC4B3':pc>=.5?'#F5C46B':'#E9786E';fg=pc>=.99?'#fff':'#10231F'}else if(key===today()){bg='#E2F1EC';fg='var(--teal)'}
+    }
+    const fut=key>today();
+    cells+=`<button ${fut?'disabled':''} class="${key===sel?'sel':''}" style="background:${fut?'transparent':bg};color:${fut?'#C7D1CE':fg}" data-act="day" data-v="${key}">${d.getDate()}</button>`;
+  }
+  const slotPct=S.slots.filter(s=>medsFor(s.k).length).map(s=>{let o=0,t=0;for(let i=1;i<=30;i++){const d=nowD();d.setDate(d.getDate()-i);const x=slotState(dk(d),s);if(x.st==='skipped')continue;t++;if(x.st==='taken'&&!x.late)o++}return{s,p:t?Math.round(o/t*100):100}});
+  const sd=fromDk(sel);
+  return `<div class="top"><div><div class="hi">Historia</div><div class="sub">Ostatnie 30 dni</div></div><button class="btn b-soft" style="height:40px" data-act="report">${I('doc')}Raport</button></div>
+  <div class="card"><div class="row" style="justify-content:space-between"><div><div class="bigpct">${w30.pct}%</div><div class="sm">dawek na czas (30 dni)</div></div><div style="text-align:right"><div class="ttl" style="color:${diff>=0?'var(--teal)':'var(--red)'}">${diff>=0?'▲':'▼'} ${Math.abs(diff)} pkt</div><div class="xs">ten tydzień vs poprzedni</div></div></div>
+  <div class="cal">${['Pn','Wt','Śr','Cz','Pt','So','Nd'].map(x=>`<div class="hd">${x}</div>`).join('')}${cells}</div>
+  <div class="legend"><span><i style="background:#138A76"></i>wszystko</span><span><i style="background:#7FC4B3"></i>prawie</span><span><i style="background:#F5C46B"></i>połowa</span><span><i style="background:#E9786E"></i>słabo</span></div></div>
+  <div class="h3">${sel===today()?'Dziś':DOW[sd.getDay()]+', '+sd.getDate()+' '+MON[sd.getMonth()]}</div>
+  ${timeline(sel)}
+  <div class="h3">Która pora sprawia kłopot?</div>
+  <div class="card">${slotPct.map(o=>`<div class="hbar"><span>${o.s.l}</span><div class="tr"><i style="width:${o.p}%;background:${o.p<85?'var(--amber)':'var(--teal2)'}"></i></div><b>${o.p}%</b></div>`).join('')}
+  <div class="sm" style="margin-top:8px">${(()=>{const w=slotPct.slice().sort((a,b)=>a.p-b.p)[0];return w&&w.p<90?`Najczęściej opóźniana: <b>${w.s.l.toLowerCase()}</b>. Może przesunąć godzinę albo dodać drugie przypomnienie?`:'Wszystkie pory wyglądają dobrze.'})()}</div></div>
+  <div style="height:6px"></div>`;
+}
+
+function more(){
+  return `<div class="top"><div><div class="hi">Rodzina i ustawienia</div><div class="sub">Kto reaguje, gdy coś jest nie tak</div></div></div>
+  <div class="h3">Kolejność powiadamiania</div>
+  <div class="card chain" style="padding:4px 16px">
+   <div class="it"><div class="ico i-teal" style="width:38px;height:38px">${I('spk')}</div><div class="grow"><div class="ttl">Dozownik przypomina mamie</div><div class="xs">światło + głos, powtórka po ${S.esc.repeat} min</div></div><span class="xs">0 min</span></div>
+   ${S.chain.map((c,i)=>`<div class="it"><div class="av" style="background:${c.color}">${c.name[0]}</div><div class="grow"><div class="ttl">${esc(c.name)}</div><div class="xs">${esc(c.rel)} · ${i===0?'push':'SMS'}</div></div>
+   ${i===0?`<select class="sel2" data-act="escT" data-v="notify">${[15,20,30,45].map(v=>`<option ${S.esc.notify===v?'selected':''} value="${v}">po ${v} min</option>`).join('')}</select>`:i===1?`<select class="sel2" data-act="escT" data-v="neighbor">${[45,60,90].map(v=>`<option ${S.esc.neighbor===v?'selected':''} value="${v}">po ${v} min</option>`).join('')}</select>`:`<span class="xs">po ${S.esc.neighbor+30} min</span>`}
+   <div style="display:flex;flex-direction:column;gap:3px">${i>0?`<button class="mini" style="width:24px;height:20px" data-act="mv" data-v="${i}" data-d="-1" aria-label="W górę">${I('up')}</button>`:''}${i<S.chain.length-1?`<button class="mini" style="width:24px;height:20px" data-act="mv" data-v="${i}" data-d="1" aria-label="W dół">${I('down')}</button>`:''}</div></div>`).join('')}
+  </div>
+  <div class="xs" style="margin:8px 4px 0;line-height:1.45">Po ${S.esc.miss} min bez reakcji dawka jest blokowana i oznaczana jako pominięta — mama nie weźmie jej przez pomyłkę razem z następną.</div>
+
+  <div class="h3" id="msg">Wiadomość głosowa do mamy</div>
+  <div class="card"><textarea class="msg" id="msgTxt" maxlength="160" placeholder="Np. Mamo, zadzwonię wieczorem o 19"></textarea>
+  <div class="quick">${['Zadzwonię wieczorem 📞','Pamiętaj o wodzie do tabletek','Jutro przyjeżdża Tomek','Kocham Cię, mamo'].map(q=>`<button data-act="quick">${q}</button>`).join('')}</div>
+  <button class="btn b-teal" style="width:100%" data-act="sendMsg">${I('spk')}Wyślij do dozownika</button>
+  ${S.msgs.length?`<div class="msgs" style="margin-top:10px">${S.msgs.slice(0,3).map(m=>`<div class="it">„${esc(m.text)}”<div class="xs" style="margin-top:3px">${dayLabel(m.ts)} ${timeStr(m.ts)} · ${m.heard?`<span style="color:var(--teal);font-weight:600">✓ mama odsłuchała ${esc(m.heard)}</span>`:'czeka, aż mama odsłucha'}</div></div>`).join('')}</div>`:''}</div>
+
+  <div class="h3">Dozownik</div>
+  <div class="card" style="padding:4px 16px">
+   <div class="setrow"><div class="grow"><div class="ttl">Głośność komunikatów</div><input class="range" type="range" min="20" max="100" step="10" value="${S.settings.volume}" data-act="vol"></div><b style="width:42px;text-align:right">${S.settings.volume}%</b></div>
+   <div class="setrow"><div><div class="ttl">Test dźwięku</div><div class="xs">Mama usłyszy próbny komunikat</div></div><button class="btn b-soft" style="height:36px" data-act="testSound">${I('spk')}Odtwórz</button></div>
+   <div class="setrow"><div><div class="ttl">Napełnianie kasetki</div><div class="xs">Co włożyć do której przegródki</div></div><button class="btn b-line" style="height:36px" data-act="refill">Pokaż</button></div>
+  </div>
+  <div class="h3">Powiadomienia</div>
+  <div class="card" style="padding:4px 16px">
+   <div class="setrow"><div><div class="ttl">O każdej wziętej dawce</div><div class="xs">Domyślnie tylko, gdy coś jest nie tak</div></div><button class="tg ${S.settings.everyDose?'on':''}" data-act="tg" data-v="everyDose" aria-label="przełącz"></button></div>
+   <div class="setrow"><div><div class="ttl">Cisza nocna 23:00–6:00</div><div class="xs">Alarmy krytyczne i tak przejdą</div></div><button class="tg ${S.settings.quietNight?'on':''}" data-act="tg" data-v="quietNight" aria-label="przełącz"></button></div>
+  </div>
+  <div class="h3">Konto</div>
+  <div class="card" style="padding:4px 16px">
+   <div class="setrow"><div><div class="ttl">Abonament Rodzina</div><div class="xs">39 zł / mies. · do 5 opiekunów</div></div><span class="chip c-ok">Aktywny</span></div>
+   <div class="setrow"><div><div class="ttl">Zaproś kolejną osobę</div><div class="xs">Link ważny 48 h</div></div><button class="btn b-line" style="height:36px" data-act="invite">Zaproś</button></div>
+  </div>
+  <div style="height:6px"></div>`;
+}
+
+function renderPhone(){
+  const sc=scr.scrollTop;
+  scr.innerHTML=({home,plan,hist,more})[S.tab]();
+  scr.scrollTop=sc;
+  renderTabs();
+  const d=nowD();document.getElementById('sbTime').textContent=hm(nowMin());
+}
+
+/* ================= sheets ================= */
+let sheetKind=null;
+function openSheet(title,html,kind){sheetKind=kind||null;document.getElementById('shT').textContent=title;document.getElementById('shB').innerHTML=html;document.getElementById('sheet').classList.add('on');document.getElementById('dim').classList.add('on')}
+function closeSheet(){sheetKind=null;document.getElementById('sheet').classList.remove('on');document.getElementById('dim').classList.remove('on')}
+
+function inboxHtml(){
+  if(!S.inbox.length)return'<div class="empty">Brak powiadomień</div>';
+  const ic={alert:['i-red','bell'],warn:['i-amber','bolt'],ok:['i-teal','check'],info:['i-grey','msg']};
+  return `<div style="text-align:right;margin:-4px 0 4px"><button class="link" data-act="readAll">Oznacz wszystkie</button></div><div class="inbox">${S.inbox.map(n=>`<div class="it">${n.read?'<span style="width:8px"></span>':'<span class="unread"></span>'}<div class="ico ${ic[n.kind][0]}" style="width:36px;height:36px">${I(ic[n.kind][1])}</div><div class="grow"><div class="ttl" style="font-size:14px">${esc(n.title)}</div><div class="sm">${esc(n.body)}</div><div class="xs" style="margin-top:3px">${dayLabel(n.ts)}, ${timeStr(n.ts)}</div>${n.act==='order'&&!S.orders[n.med]?`<button class="btn b-soft" style="height:34px;margin-top:8px" data-act="order" data-v="${n.med}">Zamów w aptece</button>`:''}${n.act==='refill'?`<button class="btn b-soft" style="height:34px;margin-top:8px" data-act="askRefill">Poproś o napełnienie</button>`:''}</div></div>`).join('')}</div>`;
+}
+
+function medForm(id){
+  const m=id==='new'?{id:'new',name:'',dose:'',slots:[],food:false,stock:30,note:''}:S.meds.find(x=>x.id==id);
+  return `<div class="fld"><label>Nazwa leku</label><input type="text" id="fName" value="${esc(m.name)}" placeholder="np. Ramipryl"></div>
+  <div class="fld"><label>Dawka</label><input type="text" id="fDose" value="${esc(m.dose)}" placeholder="np. 5 mg"></div>
+  <div class="fld"><label>Kiedy</label><div class="checks">${S.slots.map(s=>`<label><input type="checkbox" value="${s.k}" ${m.slots.includes(s.k)?'checked':''} class="fSlot">${s.l} ${s.t}</label>`).join('')}</div></div>
+  <div class="fld"><label>Zapas (tabletki)</label><input type="number" id="fStock" min="0" value="${m.stock}"></div>
+  <div class="fld"><div class="checks" style="grid-template-columns:1fr"><label><input type="checkbox" id="fFood" ${m.food?'checked':''}>Przyjmować z jedzeniem (dozownik o tym przypomni)</label></div></div>
+  <div class="fld"><label>Uwagi dla mamy (przeczyta dozownik)</label><input type="text" id="fNote" value="${esc(m.note||'')}" placeholder="np. popić całą szklanką wody"></div>
+  <div class="xs" style="margin-bottom:12px;line-height:1.45">Zmieniaj plan zgodnie z zaleceniem lekarza. NaCzas tylko przypomina — nie zastępuje porady lekarskiej.</div>
+  <button class="btn b-teal" style="width:100%" data-act="saveMed" data-v="${m.id}">Zapisz i wyślij do dozownika</button>
+  ${id!=='new'?`<button class="btn" style="width:100%;color:var(--red);margin-top:6px" data-act="delMed" data-v="${m.id}">Usuń lek</button>`:''}`;
+}
+
+function refillHtml(){
+  const n=nowD();let head='<tr><th></th>';const rows={};
+  for(let i=0;i<7;i++){const d=new Date(n);d.setDate(d.getDate()+i);head+=`<th>${DOWS[d.getDay()]}<br>${d.getDate()}</th>`}
+  head+='</tr>';
+  const body=S.slots.filter(s=>medsFor(s.k).length).map(s=>`<tr><th>${s.l}<br><span class="xs">${s.t}</span></th>${Array(7).fill(0).map(()=>`<td>${medsFor(s.k).map(m=>`<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${m.color}"></span>`).join(' ')}</td>`).join('')}</tr>`).join('');
+  return `<div class="sm" style="margin-bottom:10px">Każda kropka = 1 tabletka. Dozownik podświetla przegródkę, którą trzeba teraz napełnić — wystarczy iść po kolei.</div>
+  <table class="refill">${head}${body}</table>
+  <div class="card" style="margin-top:12px;padding:6px 14px">${S.meds.map(m=>`<div class="setrow" style="padding:7px 0"><span><span class="pill" style="display:inline-block;background:${m.color};vertical-align:-1px;margin-right:6px"></span>${esc(m.name)} ${esc(m.dose)}</span><b>${perDay(m)*7} szt.</b></div>`).join('')}</div>
+  <button class="btn b-teal" style="width:100%;margin-top:12px" data-act="refilled">Kasetka napełniona (+7 dni)</button>`;
+}
+
+function reportText(){
+  const w=weekStats(30);const n=nowD();const s=new Date(n);s.setDate(s.getDate()-29);
+  let miss=0,late=0,skip=0;for(let i=0;i<30;i++){const d=new Date(s);d.setDate(d.getDate()+i);S.slots.forEach(sl=>{if(!medsFor(sl.k).length)return;const x=slotState(dk(d),sl);if(x.st==='missed')miss++;if(x.st==='taken'&&x.late)late++;if(x.st==='skipped')skip++})}
+  return `NaCzas – raport przyjmowania leków
+Pacjentka: ${S.senior.name} (${S.senior.city})
+Okres: ${s.getDate()} ${MON[s.getMonth()]} – ${n.getDate()} ${MON[n.getMonth()]} ${n.getFullYear()}
+
+Dawki na czas: ${w.pct}%
+Opóźnione (>${S.esc.notify} min): ${late}
+Pominięte: ${miss}
+Wyjaśnione przez rodzinę: ${skip}
+
+Aktualny plan:
+${S.slots.filter(x=>medsFor(x.k).length).map(x=>`${x.t} ${x.l}: ${medsFor(x.k).map(m=>m.name+' '+m.dose).join(', ')}`).join('\n')}
+
+Dane z dozownika NaCzas (czas wyjęcia leków z przegródki).`;
+}
+
+/* ================= push / toast ================= */
+let pushT;
+function showPush(n){
+  const el=document.getElementById('push');
+  el.innerHTML=`<div class="appi" style="background:${n.kind==='alert'?'var(--red)':n.kind==='warn'?'var(--amber)':'var(--teal)'}">${I(n.kind==='alert'?'bell':n.kind==='warn'?'bolt':n.kind==='info'?'msg':'check',2.4)}</div><div class="grow"><div class="meta"><span>NaCzas</span><span>teraz</span></div><b>${esc(n.title)}</b><p>${esc(n.body)}</p></div>`;
+  el.dataset.kind=n.kind;el.classList.add('on');
+  try{if(n.kind==='alert'&&navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}
+  clearTimeout(pushT);pushT=setTimeout(()=>el.classList.remove('on'),n.kind==='alert'?6500:4200);
+}
+let toastT;
+function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2200)}
+
+/* ================= simulator (mom's flat) ================= */
+const sim=document.getElementById('sim');
+function renderSim(){
+  const day=today();
+  const comps=S.slots.map(s=>{
+    const x=slotState(day,s);const meds=medsFor(s.k);
+    let cls='comp';if(!meds.length||x.st==='taken'||x.st==='missed'||x.st==='skipped')cls+=' empty';
+    if(x.st==='due'||x.st==='unk')cls+=' ring';if(x.st==='alert')cls+=' ring loud';
+    if(S.queue.some(q=>q.day===day&&q.k===s.k)){cls='comp empty'}
+    return `<div class="${cls}"><div class="cl">${s.l}</div><div class="pills">${meds.map(m=>`<i style="background:${m.color}"></i>`).join('')}</div><div class="ct">${s.t}</div></div>`;
+  }).join('');
+  const canTake=S.slots.some(s=>{const x=slotState(day,s);return (x.st==='due'||x.st==='alert'||x.st==='unk'||(x.st==='up'&&x.in<=60))&&!S.queue.some(q=>q.day===day&&q.k===s.k)});
+  const pending=S.msgs.find(m=>!m.heard);
+  const d=nowD();
+  sim.innerHTML=`<h2><span>U mamy w domu · ${esc(S.senior.city)}</span><span class="tag" style="background:#2b4a43;color:#CFE3DC">symulacja</span></h2>
+  <div class="note">Tego panelu rodzina nie widzi. Pokazuje, co w tym czasie dzieje się w mieszkaniu mamy, żeby dało się przetestować aplikację.</div>
+  <div class="clock"><b>${hm(nowMin())}</b><span>${DOW[d.getDay()]}, ${d.getDate()} ${MON[d.getMonth()]}</span></div>
+  <div class="ctrl">
+    <button class="sb2 ${S.playing?'on':''}" data-act="play">${I(S.playing?'pause':'play')}${S.playing?'Pauza':'Puść czas'}</button>
+    ${[1,5,15].map(v=>`<button class="sb2 ${S.speed===v?'on':''}" data-act="speed" data-v="${v}">×${v} min/s</button>`).join('')}
+  </div>
+  <div class="ctrl">
+    <button class="sb2" data-act="adv" data-v="10">+10 min</button>
+    <button class="sb2" data-act="adv" data-v="30">+30 min</button>
+    <button class="sb2" data-act="adv" data-v="next">Do następnej pory</button>
+  </div>
+  <div class="disp"><div class="top2"><span><span class="led ${S.device.online?'g':'r'}"></span>NaCzas · dozownik</span><span>${S.device.online?'Wi-Fi + LTE':'brak sieci'}</span></div>
+   <div class="comps">${comps}</div>
+   <div class="speech">${I('spk')}<span>${speechTxt?esc(speechTxt):'<span style="color:#7A8C88">Dozownik milczy.</span>'}</span></div>
+  </div>
+  <button class="take" data-act="take" ${canTake?'':'disabled'}>${I('pill')}Mama wyjmuje leki</button>
+  ${pending?`<button class="take" style="background:#CFE3DC;margin-top:8px" data-act="heard">${I('spk')}Mama odsłuchuje wiadomość</button>`:''}
+  <div class="toggles">
+    <button class="sb2 ${S.device.online?'':'on'}" data-act="net">${I('wifi')}${S.device.online?'Wyłącz internet':'Włącz internet'}</button>
+    <button class="sb2 ${S.settings.sound?'on':''}" data-act="sound">${I('spk')}Dźwięk ${S.settings.sound?'wł.':'wył.'}</button>
+  </div>
+  <div class="log">${S.log.slice(0,30).map(l=>`<div><b>${l.t}</b>${esc(l.x)}</div>`).join('')}</div>
+  <button class="reset" data-act="reset">Zacznij demo od nowa</button>`;
+}
+
+function renderAll(){renderPhone();renderSim()}
+
+/* ================= actions ================= */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');
+  if(e.target.closest('#push')){document.getElementById('push').classList.remove('on');S.tab='home';scr.scrollTop=0;renderPhone();return}
+  if(!b)return;
+  const a=b.dataset.act,v=b.dataset.v;
+  if(['slotTime','escT','vol'].includes(a))return;
+  switch(a){
+    case 'tab':S.tab=v;scr.scrollTop=0;renderPhone();if(b.dataset.scroll){setTimeout(()=>{const el=document.getElementById(b.dataset.scroll);if(el)scr.scrollTop=el.offsetTop-20},20)}save();break;
+    case 'inbox':openSheet('Powiadomienia',inboxHtml(),'inbox');S.inbox.forEach(n=>n.read=true);save();renderPhone();break;
+    case 'readAll':S.inbox.forEach(n=>n.read=true);save();openSheet('Powiadomienia',inboxHtml(),'inbox');renderPhone();break;
+    case 'closeSheet':closeSheet();break;
+    case 'call':{
+      const off=!S.device.online;
+      openSheet('Połączenie',`<div class="callbox"><div class="av ringing" style="background:#0F6B5C">${S.senior.call[0]}</div><div class="ttl" style="font-size:19px">${esc(S.senior.call)}</div><div class="sm">+48 41 345 67 89 · dzwonię…</div></div>
+      <div class="sm" style="margin:16px 0 8px;text-align:center">Jak poszła rozmowa?</div>
+      <button class="btn b-teal" style="width:100%" data-act="callRes" data-v="ok">${off?'Mama mówi, że wszystko OK':'Mama zaraz weźmie leki'}</button>
+      <button class="btn b-line" style="width:100%;margin-top:8px" data-act="callRes" data-v="no">Nie odbiera</button>`,'call');
+      break;}
+    case 'callRes':{
+      const day=today();const al=S.slots.find(s=>['alert','due'].includes(slotState(day,s).st));
+      if(v==='ok'){if(al){S.ack[day+al.k]={txt:`Rozmawiałaś z mamą o ${hm(nowMin())} — weźmie leki. Wstrzymaliśmy SMS do sąsiada.`};hlog('Telefon od Kasi – mama odebrała');speak('')}closeSheet();toast('Zapisano. Wstrzymaliśmy dalsze alarmy.')}
+      else{closeSheet();const nb=S.chain[1];if(al&&nb&&fire(day+al.k+'b')){hlog(`SMS do: ${nb.name} (poproszony ręcznie)`);S.ack[day+al.k]={txt:`Mama nie odbiera. Poprosiłaś: ${nb.name} — SMS wysłany ${hm(nowMin())}.`}}toast(nb?`Wysłano SMS do: ${nb.name}`:'Brak kolejnej osoby')}
+      save();renderAll();break;}
+    case 'askNb':{const day=today();const nb=S.chain[1];if(nb){S.fired[day+v+'b']=1;S.ack[day+v]={txt:`Poprosiłaś: ${nb.name} o ${hm(nowMin())}. Dostał SMS z adresem i prośbą o zajrzenie.`};hlog(`SMS do: ${nb.name} – „proszę zajrzeć do p. ${S.senior.name}”`);toast(`SMS do: ${nb.name} wysłany`)}save();renderAll();break;}
+    case 'explain':openSheet('Co się dzieje?',`<div class="sm" style="margin-bottom:12px">Dawkę oznaczymy jako wyjaśnioną — nie będzie liczona jako pominięta, a alarmy ucichną.</div>${['Mama jest u lekarza','Mama wyszła, weźmie później','Lekarz kazał pominąć','Jest u nas / u rodziny'].map(t=>`<button class="btn b-line" style="width:100%;margin-bottom:8px;justify-content:flex-start" data-act="explained" data-v="${v}" data-t="${t}">${t}</button>`).join('')}`,'ex');break;
+    case 'explained':{const day=today();const t=b.dataset.t;if(t==='Mama wyszła, weźmie później'){S.ack[day+v]={txt:`Oznaczyłaś: mama wyszła, weźmie później (${hm(nowMin())}).`};S.fired[day+v+'b']=1}else{setRec(day,v,{st:'skipped',why:t});S.fired[day+v+'x']=1}hlog(`Rodzina: „${t}”`);closeSheet();toast('Zapisano');save();renderAll();break;}
+    case 'tip':openSheet('Dozownik offline — co sprawdzić',`<div class="sm" style="line-height:1.6">1. Czy u mamy działa internet / router nie jest wyłączony?<br>2. Dozownik ma też modem LTE — brak sygnału zwykle mija sam w ciągu kilkunastu minut.<br>3. Czy dozownik jest w gniazdku? Bateria awaryjna wystarcza na ok. 48 h.<br>4. Zadzwoń do mamy i poproś, żeby zerknęła, czy świeci zielona lampka.<br><br><b>Ważne:</b> nawet offline dozownik dalej przypomina i wydaje leki o właściwych porach.</div>`);break;
+    case 'order':{const m=S.meds.find(x=>x.id==v);openSheet('Rezerwacja w aptece',`<div class="sm" style="margin-bottom:10px">Apteki najbliżej mamy, które mają <b>${esc(m.name)} ${esc(m.dose)}</b>:</div>
+      ${[['Apteka Pod Lipą','ul. Słowackiego 8 · 350 m','dziś od 16:00'],['Apteka Rodzinna','ul. Paderewskiego 21 · 900 m','jutro od 10:00']].map((p,i)=>`<button class="card" style="width:100%;text-align:left;display:block;margin-bottom:8px" data-act="reserve" data-v="${m.id}" data-p="${p[0]}" data-w="${p[2]}"><div class="ttl">${p[0]}</div><div class="xs">${p[1]} · odbiór ${p[2]}</div></button>`).join('')}
+      <div class="xs" style="line-height:1.45">Lek na receptę: potrzebny kod e-recepty — wyślemy go do apteki z Twojej zgody. Odebrać może mama, sąsiad albo ktoś z rodziny. <span class="tag">symulacja</span></div>`);break;}
+    case 'reserve':{S.orders[v]=`Gotowe do odbioru: ${b.dataset.p}, ${b.dataset.w}`;closeSheet();notify('info','Rezerwacja potwierdzona',`${S.meds.find(x=>x.id==v).name} · ${b.dataset.p} · odbiór ${b.dataset.w}`);hlog(`Rezerwacja w aptece: ${b.dataset.p}`);save();renderAll();break;}
+    case 'pickup':{const m=S.meds.find(x=>x.id==v);m.stock+=30;delete S.orders[v];delete S.stockWarned[v];toast(`${m.name}: zapas +30 tabl.`);save();renderAll();break;}
+    case 'editMed':openSheet(v==='new'?'Nowy lek':'Edytuj lek',medForm(v),'med');break;
+    case 'saveMed':{
+      const name=document.getElementById('fName').value.trim();if(!name){toast('Podaj nazwę leku');return}
+      const slots=[...document.querySelectorAll('.fSlot:checked')].map(x=>x.value);if(!slots.length){toast('Wybierz przynajmniej jedną porę');return}
+      const data={name,dose:document.getElementById('fDose').value.trim(),slots,stock:Math.max(0,parseInt(document.getElementById('fStock').value)||0),food:document.getElementById('fFood').checked,note:document.getElementById('fNote').value.trim()};
+      if(v==='new'){const id=Math.max(0,...S.meds.map(m=>m.id))+1;S.meds.push({id,color:COLORS[id%COLORS.length],...data})}else Object.assign(S.meds.find(m=>m.id==v),data);
+      hlog(`Plan zaktualizowany zdalnie: ${name}`);closeSheet();toast('Wysłano do dozownika ✓');save();renderAll();break;}
+    case 'delMed':S.meds=S.meds.filter(m=>m.id!=v);closeSheet();toast('Lek usunięty z planu');save();renderAll();break;
+    case 'refill':openSheet('Napełnianie kasetki',refillHtml());break;
+    case 'refilled':{const d=nowD();d.setDate(d.getDate()+7);S.cassetteUntil=dk(d)+' '+S.slots[S.slots.length-1].t;S.meds.forEach(m=>{});closeSheet();toast('Kasetka napełniona na 7 dni');hlog('Kasetka napełniona');save();renderAll();break;}
+    case 'askRefill':{const t=S.chain.find(c=>c.id==='tk')||S.chain[1];closeSheet();notify('info',`Poprosiłaś: ${t.name}`,`SMS: „Możesz napełnić mamie kasetkę NaCzas? Instrukcja w linku.”`);toast(`Wysłano prośbę do: ${t.name}`);save();renderAll();break;}
+    case 'report':openSheet('Raport dla lekarza',`<div class="report">${esc(reportText())}</div><button class="btn b-teal" style="width:100%;margin-top:12px" data-act="copy">${I('doc')}Skopiuj raport</button>`);break;
+    case 'copy':try{navigator.clipboard.writeText(reportText()).then(()=>toast('Skopiowano'),()=>toast('Zaznacz tekst i skopiuj'))}catch(err){toast('Zaznacz tekst i skopiuj')}break;
+    case 'day':S.selDay=v;renderPhone();break;
+    case 'mv':{const i=+v,d=+b.dataset.d;if(i+d<0||i+d>=S.chain.length)return;const c=S.chain;[c[i],c[i+d]]=[c[i+d],c[i]];save();renderPhone();toast('Zmieniono kolejność');break;}
+    case 'quick':document.getElementById('msgTxt').value=b.textContent;break;
+    case 'sendMsg':{const t=document.getElementById('msgTxt').value.trim();if(!t){toast('Napisz wiadomość');return}S.msgs.unshift({ts:S.now,text:t,heard:null});hlog('Nowa wiadomość od Kasi – dozownik mruga na niebiesko');speak('Masz nową wiadomość od Kasi. Naciśnij przycisk, aby odsłuchać.');toast('Wysłano do dozownika');save();renderAll();break;}
+    case 'heard':{const m=S.msgs.find(x=>!x.heard);if(m){speak(`Wiadomość od Kasi: ${m.text.replace(/[^\p{L}\p{N}\s.,!?]/gu,'')}`);m.heard=`${dayLabel(S.now)} ${hm(nowMin())}`;hlog('Mama odsłuchała wiadomość');notify('ok','Mama odsłuchała Twoją wiadomość',`„${m.text}”`,{silent:false})}save();renderAll();break;}
+    case 'testSound':speak(`Pani ${S.senior.name}, to tylko próba dźwięku. Wszystko działa.`);hlog('Test dźwięku zlecony zdalnie');renderSim();toast('Odtworzono na dozowniku');break;
+    case 'tg':S.settings[v]=!S.settings[v];save();renderPhone();break;
+    case 'invite':openSheet('Zaproś do opieki',`<div class="sm" style="margin-bottom:10px">Wyślij link osobie, która ma widzieć status mamy i dostawać alarmy.</div><div class="report" style="font-family:inherit">naczas.pl/z/HAL-7Q2K</div><div class="xs" style="margin-top:8px">Link ważny 48 h. Mama zobaczy na dozowniku, kto dołączył.</div>`);break;
+    /* simulator */
+    case 'play':S.playing=!S.playing;save();renderSim();break;
+    case 'speed':S.speed=+v;save();renderSim();break;
+    case 'adv':advance(v==='next'?nextSlotGap():+v);break;
+    case 'take':takePills();break;
+    case 'net':{
+      if(S.device.online){S.device.online=false;S.device.offSince=S.now;hlog('Internet u mamy przestał działać')}
+      else{S.device.online=true;hlog('Dozownik znów online');const q=S.queue.length;S.queue.forEach(x=>setRec(x.day,x.k,x.rec));S.queue=[];
+        notify('ok','Dozownik znów online',q?`Zsynchronizowano: ${q} ${q===1?'dawka wzięta':'dawki wzięte'} w czasie przerwy.`:'Połączenie przywrócone. Wszystko gra.');S.device.offSince=null}
+      save();renderAll();break;}
+    case 'sound':S.settings.sound=!S.settings.sound;if(!S.settings.sound)try{speechSynthesis.cancel()}catch(err){}save();renderSim();break;
+    case 'reset':try{speechSynthesis.cancel()}catch(err){}S=freshState();speechTxt='';save();closeSheet();renderAll();toast('Demo od nowa');break;
+  }
+});
+document.addEventListener('change',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,v=b.dataset.v;
+  if(a==='slotTime'&&b.value){slotBy(v).t=b.value;S.slots.sort((x,y)=>toMin(x.t)-toMin(y.t));hlog(`Zmieniono godzinę: ${slotBy(v).l} → ${b.value}`);toast('Godzina wysłana do dozownika ✓');save();renderAll()}
+  if(a==='escT'){S.esc[v]=+b.value;if(S.esc.neighbor<=S.esc.notify)S.esc.neighbor=S.esc.notify+15;toast('Zapisano');save();renderPhone()}
+  if(a==='vol'){S.settings.volume=+b.value;save();renderPhone();toast(`Głośność ${b.value}%`)}
+});
+document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.act==='vol'){const bEl=e.target.parentElement.nextElementSibling;if(bEl)bEl.textContent=e.target.value+'%'}});
+
+setInterval(()=>{if(S.playing)advance(S.speed)},1000);
+renderAll();
+</script>
+</body>
