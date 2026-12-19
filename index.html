@@ -5,258 +5,298 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NaCzas – aplikacja dla rodziny (MVP)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
 :root{
-  --page:#0E201C; --page2:#16302B; --pline:#2E4B44; --pink:#EEF4F1; --psoft:#9FB8B0;
-  --bg:#F3F6F4; --card:#FFFFFF; --ink:#10231F; --ink2:#4A5D58; --mute:#8A9A95; --line:#E2E9E6;
-  --teal:#0F6B5C; --teal2:#138A76; --tealS:#E2F1EC;
-  --amber:#E89A1C; --amberS:#FFF2DC;
-  --red:#D2453B; --redS:#FCE9E7;
-  --grey:#7C8B87; --greyS:#ECF0EE;
-  --r:18px;
+  --page:#060707; --page2:#0D0F0F; --pline:rgba(255,255,255,.07); --pink:#E9ECEB; --psoft:#7C8582;
+  --bg:#0A0B0B; --card:#111313; --card2:#181B1A; --ink:#EDEFEE; --ink2:#A1A9A6; --mute:#646D6A; --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.12);
+  --acc:#9EF0C9; --accS:rgba(158,240,201,.10);
+  --teal:#9EF0C9; --teal2:#9EF0C9; --tealS:rgba(158,240,201,.10);
+  --amber:#F5B54A; --amberS:rgba(245,181,74,.10);
+  --red:#FF5D52; --redS:rgba(255,93,82,.10);
+  --grey:#7C8582; --greyS:rgba(255,255,255,.05);
+  --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r:16px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
-body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--page);color:var(--pink);-webkit-font-smoothing:antialiased}
+body{font-family:Geist,Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--page);color:var(--pink);-webkit-font-smoothing:antialiased;font-feature-settings:"ss01"}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(900px 500px at 30% -10%,rgba(158,240,201,.06),transparent 60%)}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 input,select,textarea{font:inherit;color:inherit}
-.stage{min-height:100%;display:flex;align-items:flex-start;justify-content:center;gap:40px;padding:28px 20px 40px}
-.intro{position:fixed;left:24px;top:22px;display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;color:var(--pink)}
-.intro .dot{width:26px;height:26px;border-radius:50%;background:var(--teal2);display:grid;place-items:center}
-.intro small{font-weight:400;color:var(--psoft);margin-left:4px}
+::selection{background:rgba(158,240,201,.3)}
+.stage{min-height:100%;display:flex;align-items:flex-start;justify-content:center;gap:48px;padding:72px 20px 48px;position:relative}
+.intro{position:fixed;left:28px;top:24px;display:flex;align-items:center;gap:10px;font-weight:500;font-size:14px;letter-spacing:-.01em;color:var(--pink);z-index:2}
+.intro .dot{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--acc);display:grid;place-items:center}
+.intro .dot svg{stroke:var(--acc)}
+.intro small{font-family:var(--mono);font-size:11px;font-weight:400;color:var(--psoft);margin-left:6px;letter-spacing:.04em;text-transform:uppercase}
 
-/* ---------- phone ---------- */
-.phone{width:392px;height:830px;border-radius:50px;background:#071310;padding:11px;box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 1px #24403a;flex:none;position:relative}
-.screenWrap{position:relative;width:100%;height:100%;border-radius:40px;overflow:hidden;background:var(--bg);color:var(--ink)}
-.notch{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:110px;height:30px;border-radius:20px;background:#071310;z-index:30}
-.sbar{height:50px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 28px 6px;font-size:14px;font-weight:600;position:relative;z-index:5;background:var(--bg)}
+/* phone */
+.phone{width:390px;height:828px;border-radius:52px;background:#000;padding:9px;box-shadow:0 0 0 1px rgba(255,255,255,.09),0 40px 120px rgba(0,0,0,.8),0 0 80px rgba(158,240,201,.04);flex:none;position:relative}
+.screenWrap{position:relative;width:100%;height:100%;border-radius:44px;overflow:hidden;background:var(--bg);color:var(--ink)}
+.notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:104px;height:30px;border-radius:20px;background:#000;z-index:30}
+.sbar{height:50px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 30px 6px;font-size:14px;font-weight:600;position:relative;z-index:5;background:var(--bg);font-variant-numeric:tabular-nums}
 .sbar .ic{display:flex;gap:5px;align-items:center}
-.scroll{position:absolute;top:50px;bottom:78px;left:0;right:0;overflow-y:auto;overflow-x:hidden;padding:6px 16px 24px;scrollbar-width:none}
+.scroll{position:absolute;top:50px;bottom:80px;left:0;right:0;overflow-y:auto;overflow-x:hidden;padding:4px 18px 28px;scrollbar-width:none}
 .scroll::-webkit-scrollbar{display:none}
-.tabbar{position:absolute;bottom:0;left:0;right:0;height:78px;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:8px 6px 18px;z-index:6}
-.tabbar button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:500;color:var(--mute)}
-.tabbar button.on{color:var(--teal)}
-.tabbar svg{width:23px;height:23px}
+.tabbar{position:absolute;bottom:0;left:0;right:0;height:80px;background:rgba(10,11,11,.86);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:10px 6px 20px;z-index:6}
+.tabbar button{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:10.5px;font-weight:500;color:var(--mute);letter-spacing:.01em;position:relative}
+.tabbar button.on{color:var(--ink)}
+.tabbar button.on:after{content:"";position:absolute;top:-10px;width:18px;height:2px;border-radius:2px;background:var(--acc)}
+.tabbar svg{width:21px;height:21px}
 
-/* ---------- app UI ---------- */
-.top{display:flex;justify-content:space-between;align-items:center;padding:8px 2px 14px}
-.hi{font-size:22px;font-weight:700;letter-spacing:-.02em}
-.sub{font-size:13px;color:var(--ink2);margin-top:2px;display:flex;align-items:center;gap:5px}
-.bell{width:42px;height:42px;border-radius:50%;background:#fff;border:1px solid var(--line);display:grid;place-items:center;position:relative}
-.bell svg{width:20px;height:20px}
-.badge{position:absolute;top:-3px;right:-3px;min-width:19px;height:19px;border-radius:10px;background:var(--red);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 5px;border:2px solid var(--bg)}
-.h3{font-size:13px;font-weight:600;color:var(--ink2);text-transform:uppercase;letter-spacing:.05em;margin:20px 4px 9px}
+/* app */
+.top{display:flex;justify-content:space-between;align-items:center;padding:12px 0 18px}
+.hi{font-size:24px;font-weight:600;letter-spacing:-.03em}
+.sub{font-size:12.5px;color:var(--ink2);margin-top:3px;display:flex;align-items:center;gap:5px}
+.bell{width:40px;height:40px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;position:relative;color:var(--ink)}
+.bell svg{width:18px;height:18px}
+.badge{position:absolute;top:-2px;right:-2px;min-width:17px;height:17px;border-radius:9px;background:var(--acc);color:#04110C;font-size:10px;font-weight:700;display:grid;place-items:center;padding:0 4px;font-family:var(--mono)}
+.h3{font-family:var(--mono);font-size:10.5px;font-weight:500;color:var(--mute);text-transform:uppercase;letter-spacing:.12em;margin:26px 2px 10px}
 .card{background:var(--card);border-radius:var(--r);padding:16px;border:1px solid var(--line)}
-.card+.card{margin-top:10px}
-.status{border-radius:22px;padding:18px;border:0;position:relative;overflow:hidden}
-.status .lab svg{width:15px;height:15px;flex:none}
-.status .lab{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;display:flex;align-items:center;gap:7px}
-.status .big{font-size:21px;font-weight:700;line-height:1.22;margin:8px 0 6px;letter-spacing:-.01em}
-.status .desc{font-size:14px;line-height:1.45;opacity:.9}
-.st-ok{background:var(--teal);color:#fff}
-.st-due{background:var(--amberS);color:#5B3A05;border:1px solid #F4D49A}
-.st-alert{background:var(--red);color:#fff}
-.st-off{background:var(--greyS);color:#2F3B38;border:1px solid #D5DDDA}
-.pulse{width:9px;height:9px;border-radius:50%;background:currentColor;position:relative}
-.pulse:after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid currentColor;opacity:.6;animation:pl 1.6s infinite}
-@keyframes pl{0%{transform:scale(.5);opacity:.8}100%{transform:scale(1.5);opacity:0}}
-.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
-.btn{height:46px;border-radius:14px;font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 12px}
-.btn svg{width:18px;height:18px}
-.b-white{background:#fff;color:var(--red)}
-.b-ghost{background:rgba(255,255,255,.16);color:#fff}
-.b-teal{background:var(--teal);color:#fff}
-.b-line{background:#fff;border:1px solid var(--line);color:var(--ink)}
-.b-soft{background:var(--tealS);color:var(--teal)}
+.card+.card{margin-top:8px}
+
+.status{--sc:var(--acc);border-radius:22px;padding:20px 18px 18px;position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.status:before{content:"";position:absolute;inset:0;background:radial-gradient(420px 220px at 100% 0%,color-mix(in srgb,var(--sc) 16%,transparent),transparent 70%);pointer-events:none}
+.status:after{content:"";position:absolute;left:18px;right:18px;top:0;height:1px;background:linear-gradient(90deg,transparent,var(--sc),transparent);opacity:.8}
+.status>*{position:relative}
+.st-ok{--sc:var(--acc)} .st-due{--sc:var(--amber)} .st-alert{--sc:var(--red)} .st-off{--sc:#7C8582}
+.status .lab{font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;display:flex;align-items:center;gap:8px;color:var(--sc)}
+.status .lab svg{width:13px;height:13px;flex:none}
+.status .big{font-size:22px;font-weight:600;line-height:1.2;margin:12px 0 8px;letter-spacing:-.025em}
+.status .desc{font-size:13.5px;line-height:1.5;color:var(--ink2)}
+.status .desc b{color:var(--ink);font-weight:600}
+.pulse{width:7px;height:7px;border-radius:50%;background:var(--sc);position:relative;box-shadow:0 0 10px var(--sc)}
+.pulse:after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1px solid var(--sc);animation:pl 1.8s infinite}
+@keyframes pl{0%{transform:scale(.4);opacity:.9}100%{transform:scale(1.6);opacity:0}}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.btn{height:44px;border-radius:12px;font-weight:500;font-size:13.5px;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 14px;letter-spacing:-.01em;transition:background .15s,border-color .15s}
+.btn svg{width:16px;height:16px}
+.b-teal{background:var(--acc);color:#04110C;font-weight:600}
+.b-line{border:1px solid var(--line2);color:var(--ink)}
+.b-line:hover{border-color:rgba(255,255,255,.25)}
+.b-soft{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+.b-white{background:var(--sc,var(--red));color:#0A0B0B;font-weight:600}
+.b-ghost{border:1px solid var(--line2);color:var(--ink)}
 .b-full{grid-column:1/-1}
-.btn:active{transform:scale(.98)}
-.ack{margin-top:12px;font-size:13px;background:rgba(255,255,255,.16);border-radius:12px;padding:9px 11px;line-height:1.4}
+.btn:active{transform:scale(.985)}
+.ack{margin-top:14px;font-size:12.5px;border-left:1px solid var(--sc);padding:2px 0 2px 12px;line-height:1.45;color:var(--ink2)}
 
-.tl{padding:6px 16px}
-.tli{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.tl{padding:4px 16px}
+.tli{width:100%;text-align:left;display:grid;grid-template-columns:54px 1fr auto;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
 .tli:last-child{border-bottom:0}
-.tli .t{font-weight:700;font-size:16px;font-variant-numeric:tabular-nums}
-.tli .n{font-weight:600;font-size:14px}
-.tli .m{font-size:12.5px;color:var(--ink2);margin-top:2px;line-height:1.35}
-.chip{font-size:12px;font-weight:600;border-radius:20px;padding:5px 10px;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
-.c-ok{background:var(--tealS);color:var(--teal)}
-.c-late{background:var(--amberS);color:#8A5A07}
-.c-due{background:var(--amberS);color:#8A5A07}
-.c-alert{background:var(--redS);color:var(--red)}
-.c-miss{background:var(--redS);color:var(--red)}
-.c-up{background:var(--greyS);color:var(--grey)}
-.c-skip{background:var(--greyS);color:#56635F}
-.c-unk{background:var(--greyS);color:var(--grey)}
+.tli .t{font-family:var(--mono);font-weight:500;font-size:14px;color:var(--ink)}
+.tli .n{font-weight:500;font-size:14px}
+.tli .m{font-size:12px;color:var(--mute);margin-top:3px;line-height:1.4}
+.chip{font-family:var(--mono);font-size:11px;font-weight:500;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;letter-spacing:.01em}
+.chip:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.chip svg{display:none}
+.c-ok{color:var(--acc)} .c-late{color:var(--amber)} .c-due{color:var(--amber)} .c-alert{color:var(--red)} .c-miss{color:var(--red)}
+.c-up{color:var(--mute)} .c-up:before{background:transparent;border:1px solid currentColor;width:5px;height:5px}
+.c-skip{color:var(--ink2)} .c-unk{color:var(--mute)}
 
-.row{display:flex;align-items:center;gap:12px}
-.ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none}
-.ico svg{width:20px;height:20px}
-.i-teal{background:var(--tealS);color:var(--teal)}
-.i-amber{background:var(--amberS);color:var(--amber)}
-.i-red{background:var(--redS);color:var(--red)}
-.i-grey{background:var(--greyS);color:var(--grey)}
-.ttl{font-weight:600;font-size:15px}
-.sm{font-size:13px;color:var(--ink2);line-height:1.4}
-.xs{font-size:12px;color:var(--mute)}
+.row{display:flex;align-items:center;gap:14px}
+.ico{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;border:1px solid var(--line2);color:var(--ink2)}
+.ico svg{width:17px;height:17px}
+.i-teal{color:var(--acc)} .i-amber{color:var(--amber)} .i-red{color:var(--red)} .i-grey{color:var(--mute)}
+.ttl{font-weight:500;font-size:14.5px;letter-spacing:-.01em}
+.sm{font-size:12.5px;color:var(--ink2);line-height:1.45}
+.xs{font-size:11.5px;color:var(--mute)}
 .grow{flex:1;min-width:0}
-.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
-.kv div{background:var(--bg);border-radius:12px;padding:10px}
-.kv b{display:block;font-size:15px}
-.kv span{font-size:11.5px;color:var(--mute)}
-.link{color:var(--teal);font-weight:600;font-size:14px}
-.week{display:flex;gap:6px;align-items:flex-end;height:86px;margin-top:12px}
-.week .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end}
-.week .bar{width:100%;border-radius:8px;background:var(--teal2)}
-.week .col span{font-size:11px;color:var(--mute)}
-.bigpct{font-size:30px;font-weight:700;letter-spacing:-.02em}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.kv div{padding:0 4px}
+.kv div+div{border-left:1px solid var(--line);padding-left:12px}
+.kv b{display:block;font-family:var(--mono);font-size:15px;font-weight:500}
+.kv span{font-size:11px;color:var(--mute)}
+.link{color:var(--acc);font-weight:500;font-size:13px}
+.week{display:flex;gap:8px;align-items:flex-end;height:80px;margin-top:16px}
+.week .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;height:100%;justify-content:flex-end}
+.week .bar{width:4px;border-radius:2px;background:var(--acc)}
+.week .col span{font-family:var(--mono);font-size:10px;color:var(--mute)}
+.bigpct{font-family:var(--mono);font-size:34px;font-weight:400;letter-spacing:-.04em}
 
-.list .it{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.list .it{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
 .list .it:last-child{border-bottom:0}
-.slots{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
-.slots span{font-size:11.5px;background:var(--bg);border-radius:8px;padding:3px 7px;color:var(--ink2)}
-.pill{width:12px;height:12px;border-radius:50%;flex:none}
-.stockbar{height:6px;border-radius:4px;background:var(--line);margin-top:7px;overflow:hidden}
-.stockbar i{display:block;height:100%;border-radius:4px}
-.timeRow{display:grid;grid-template-columns:1fr auto;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.slots{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:5px}
+.slots span{font-family:var(--mono);font-size:10.5px;color:var(--ink2)}
+.pill{width:8px;height:8px;border-radius:50%;flex:none}
+.stockbar{height:2px;border-radius:2px;background:var(--line2);margin-top:9px;overflow:hidden}
+.stockbar i{display:block;height:100%;border-radius:2px}
+.timeRow{display:grid;grid-template-columns:1fr auto;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
 .timeRow:last-child{border-bottom:0}
-.timeRow input{border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:var(--bg);font-weight:600}
 
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px}
-.cal .hd{font-size:11px;color:var(--mute);text-align:center;padding-bottom:2px}
-.cal button{aspect-ratio:1;border-radius:10px;font-size:12.5px;font-weight:600;display:grid;place-items:center}
-.cal .sel{outline:2px solid var(--ink);outline-offset:1px}
-.legend{display:flex;gap:12px;margin-top:12px;font-size:11.5px;color:var(--ink2);flex-wrap:wrap}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
-.hbar{display:grid;grid-template-columns:86px 1fr 42px;gap:10px;align-items:center;font-size:13px;margin:9px 0}
-.hbar .tr{height:8px;background:var(--line);border-radius:5px;overflow:hidden}
-.hbar .tr i{display:block;height:100%;background:var(--teal2);border-radius:5px}
-.hbar b{text-align:right;font-size:13px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:16px}
+.cal .hd{font-family:var(--mono);font-size:10px;color:var(--mute);text-align:center;padding-bottom:4px}
+.cal button{aspect-ratio:1;border-radius:7px;font-family:var(--mono);font-size:11px;font-weight:500;display:grid;place-items:center}
+.cal .sel{outline:1px solid var(--ink);outline-offset:2px}
+.legend{display:flex;gap:14px;margin-top:14px;font-size:11px;color:var(--mute);flex-wrap:wrap}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;vertical-align:0}
+.hbar{display:grid;grid-template-columns:84px 1fr 40px;gap:12px;align-items:center;font-size:12.5px;margin:10px 0;color:var(--ink2)}
+.hbar .tr{height:2px;background:var(--line2);border-radius:2px;overflow:hidden}
+.hbar .tr i{display:block;height:100%;background:var(--acc)}
+.hbar b{text-align:right;font-family:var(--mono);font-size:12px;font-weight:500;color:var(--ink)}
 
-.chain .it{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.chain .it{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .chain .it:last-child{border-bottom:0}
-.num{width:26px;height:26px;border-radius:50%;background:var(--tealS);color:var(--teal);font-size:13px;font-weight:700;display:grid;place-items:center;flex:none}
-.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;color:#fff;flex:none}
-.mini{width:30px;height:30px;border-radius:9px;border:1px solid var(--line);display:grid;place-items:center;background:#fff}
-.mini svg{width:15px;height:15px}
-.sel2{border:1px solid var(--line);border-radius:10px;padding:7px 8px;background:var(--bg);font-size:13px;font-weight:600}
-.setrow{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);gap:12px}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:500;font-size:13px;color:var(--ink)!important;background:var(--card2)!important;border:1px solid var(--line2);flex:none}
+.mini{width:30px;height:30px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;color:var(--ink2)}
+.mini svg{width:14px;height:14px}
+.sel2{border:1px solid var(--line2);border-radius:10px;padding:7px 8px;background:var(--card2);font-size:12.5px;font-weight:500;font-family:var(--mono);color:var(--ink);color-scheme:dark}
+.setrow{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--line);gap:12px}
 .setrow:last-child{border-bottom:0}
-.tg{width:48px;height:28px;border-radius:16px;background:#CBD5D2;position:relative;flex:none;transition:.2s}
-.tg:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
-.tg.on{background:var(--teal2)}
-.tg.on:after{left:23px}
-textarea.msg{width:100%;border:1px solid var(--line);border-radius:14px;padding:12px;min-height:76px;resize:none;background:var(--bg);font-size:14px;line-height:1.4}
-.quick{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 10px}
-.quick button{font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:6px 10px}
-.msgs .it{padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.tg{width:44px;height:26px;border-radius:14px;background:var(--card2);border:1px solid var(--line2);position:relative;flex:none;transition:.2s}
+.tg:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--ink2);transition:.2s}
+.tg.on{background:var(--accS);border-color:var(--acc)}
+.tg.on:after{left:21px;background:var(--acc)}
+textarea.msg{width:100%;border:1px solid var(--line2);border-radius:14px;padding:13px;min-height:80px;resize:none;background:var(--bg);font-size:14px;line-height:1.45;outline:none}
+textarea.msg:focus,.fld input:focus{border-color:var(--acc)}
+.quick{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 12px}
+.quick button{font-size:12px;border:1px solid var(--line2);border-radius:20px;padding:6px 11px;color:var(--ink2)}
+.quick button:hover{color:var(--ink);border-color:rgba(255,255,255,.25)}
+.msgs .it{padding:11px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--ink)}
 .msgs .it:last-child{border-bottom:0}
-.range{width:100%;accent-color:var(--teal)}
-.tag{font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:var(--amberS);color:#8A5A07;border-radius:6px;padding:2px 6px}
+.range{width:100%;accent-color:var(--acc);margin-top:8px}
+.tag{font-family:var(--mono);font-size:9.5px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;border:1px solid currentColor;color:var(--amber);border-radius:5px;padding:2px 5px}
+
+.steps{display:flex;margin-top:18px;color:var(--sc)}
+.steps .sp{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;position:relative;font-size:10px;font-weight:500;text-align:center;line-height:1.25;color:var(--mute)}
+.steps .sp:before{content:"";position:absolute;top:4px;left:-50%;right:50%;height:1px;background:var(--line2)}
+.steps .sp.done:before,.steps .sp.now:before{background:var(--sc)}
+.steps .sp:first-child:before{display:none}
+.steps .sp i{width:9px;height:9px;border-radius:50%;border:1px solid var(--line2);background:var(--card);position:relative;z-index:1}
+.steps .sp.done{color:var(--ink2)}.steps .sp.done i{background:var(--sc);border-color:var(--sc)}
+.steps .sp.now{color:var(--ink)}.steps .sp.now i{background:var(--sc);border-color:var(--sc);box-shadow:0 0 0 4px color-mix(in srgb,var(--sc) 22%,transparent),0 0 12px var(--sc)}
+.steps .sp.held{opacity:.45;text-decoration:line-through}
+.steps .sp span span{font-family:var(--mono)}
+.hdrBtns{display:flex;gap:8px}
+.callTop{border-color:var(--acc);color:var(--acc)}
+.welcome .pt{display:grid;grid-template-columns:34px 1fr;gap:10px;margin-bottom:16px;align-items:start}
+.welcome .pt .n{font-family:var(--mono);font-size:12px;color:var(--acc);padding-top:2px}
+.evt{display:grid;grid-template-columns:48px 1fr;gap:10px;font-size:13px;padding:10px 0;border-bottom:1px solid var(--line);color:var(--ink2)}
+.evt:last-child{border-bottom:0}
+.evt b{font-family:var(--mono);font-weight:500;color:var(--ink);font-size:12.5px}
+.medrow{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.medrow:last-child{border-bottom:0}
 
 /* sheets */
-.dim{position:absolute;inset:0;background:rgba(10,20,18,.45);z-index:40;opacity:0;pointer-events:none;transition:.25s}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(3px);z-index:40;opacity:0;pointer-events:none;transition:.25s}
 .dim.on{opacity:1;pointer-events:auto}
-.sheet{position:absolute;left:0;right:0;bottom:0;max-height:88%;background:#fff;border-radius:26px 26px 0 0;z-index:41;transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:88%;background:var(--card);border-top:1px solid var(--line2);border-radius:28px 28px 0 0;z-index:41;transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
 .sheet.on{transform:none}
-.sheet .grab{width:40px;height:5px;border-radius:3px;background:#D5DDDA;margin:9px auto 4px;flex:none}
-.sheet .sh{display:flex;justify-content:space-between;align-items:center;padding:6px 18px 10px;flex:none}
-.sheet .sh b{font-size:18px}
-.sheet .sb{overflow-y:auto;padding:0 18px 26px}
-.fld{margin-bottom:13px}
-.fld label{display:block;font-size:12.5px;font-weight:600;color:var(--ink2);margin-bottom:6px}
-.fld input[type=text],.fld input[type=number]{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:var(--bg);font-size:15px}
-.checks{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-.checks label{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:13.5px;font-weight:500;color:var(--ink);margin:0}
-.checks input{accent-color:var(--teal);width:17px;height:17px}
-.report{background:var(--bg);border-radius:14px;padding:14px;font-size:13px;line-height:1.55;white-space:pre-wrap;font-family:ui-monospace,Menlo,monospace}
-.refill{width:100%;border-collapse:collapse;font-size:12px}
-.refill th,.refill td{border:1px solid var(--line);padding:6px 4px;text-align:center;vertical-align:top}
-.refill th{background:var(--bg);font-weight:600}
-.refill td{color:var(--ink2);line-height:1.35}
-.callbox{text-align:center;padding:10px 0 4px}
-.callbox .av{width:84px;height:84px;font-size:30px;margin:6px auto 12px}
-.ringing{animation:ring 1.2s infinite}
-@keyframes ring{0%,100%{box-shadow:0 0 0 0 rgba(19,138,118,.45)}50%{box-shadow:0 0 0 16px rgba(19,138,118,0)}}
+.sheet .grab{width:36px;height:4px;border-radius:3px;background:var(--line2);margin:10px auto 6px;flex:none}
+.sheet .sh{display:flex;justify-content:space-between;align-items:center;padding:6px 20px 12px;flex:none}
+.sheet .sh b{font-size:18px;font-weight:600;letter-spacing:-.02em}
+.sheet .sb{overflow-y:auto;padding:0 20px 28px}
+.sheet .card{background:var(--bg)}
+.fld{margin-bottom:14px}
+.fld label{display:block;font-family:var(--mono);font-size:10.5px;font-weight:500;color:var(--mute);margin-bottom:7px;text-transform:uppercase;letter-spacing:.1em}
+.fld input[type=text],.fld input[type=number]{width:100%;border:1px solid var(--line2);border-radius:12px;padding:12px 13px;background:var(--bg);font-size:15px;outline:none;color-scheme:dark}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.checks label{display:flex;gap:9px;align-items:center;border:1px solid var(--line2);border-radius:12px;padding:11px;font-size:13px;font-weight:400;color:var(--ink);margin:0;font-family:inherit;text-transform:none;letter-spacing:0}
+.checks input{accent-color:var(--acc);width:16px;height:16px}
+.report{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:12px;line-height:1.6;white-space:pre-wrap;font-family:var(--mono);color:var(--ink2)}
+.refill{width:100%;border-collapse:collapse;font-size:11px}
+.refill th,.refill td{border:1px solid var(--line);padding:7px 3px;text-align:center;vertical-align:middle}
+.refill th{font-weight:500;color:var(--ink2);font-family:var(--mono)}
+.callbox{text-align:center;padding:14px 0 4px}
+.callbox .av{width:88px;height:88px;font-size:30px;margin:6px auto 14px;font-weight:400}
+.ringing{animation:ring 1.6s infinite;border-color:var(--acc)!important}
+@keyframes ring{0%,100%{box-shadow:0 0 0 0 rgba(158,240,201,.35)}50%{box-shadow:0 0 0 18px rgba(158,240,201,0)}}
 
 /* push */
-.push{position:absolute;left:10px;right:10px;top:10px;z-index:50;background:rgba(255,255,255,.97);backdrop-filter:blur(10px);border-radius:20px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.22);display:flex;gap:11px;transform:translateY(-140%);transition:transform .35s cubic-bezier(.2,.8,.2,1);cursor:pointer}
+.push{position:absolute;left:10px;right:10px;top:10px;z-index:50;background:rgba(28,31,30,.92);backdrop-filter:blur(20px);border:1px solid var(--line2);border-radius:22px;padding:12px 14px;box-shadow:0 16px 40px rgba(0,0,0,.5);display:flex;gap:12px;transform:translateY(-150%);transition:transform .4s cubic-bezier(.2,.8,.2,1);cursor:pointer}
 .push.on{transform:none}
-.push .appi{width:36px;height:36px;border-radius:9px;background:var(--teal);display:grid;place-items:center;flex:none;color:#fff}
-.push .appi svg{width:20px;height:20px}
-.push b{font-size:14px;display:block}
-.push p{font-size:13px;color:var(--ink2);line-height:1.35;margin-top:2px}
-.push .meta{font-size:11.5px;color:var(--mute);display:flex;justify-content:space-between}
-.toast{position:absolute;left:50%;bottom:92px;z-index:60;transform:translate(-50%,20px);background:var(--ink);color:#fff;font-size:13px;font-weight:500;border-radius:22px;padding:10px 16px;opacity:0;transition:.25s;white-space:nowrap;pointer-events:none}
+.push .appi{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;flex:none;color:#04110C}
+.push .appi svg{width:18px;height:18px}
+.push b{font-size:13.5px;font-weight:600;display:block;margin-top:1px}
+.push p{font-size:12.5px;color:var(--ink2);line-height:1.4;margin-top:2px}
+.push .meta{font-size:11px;color:var(--mute);display:flex;justify-content:space-between}
+.toast{position:absolute;left:50%;bottom:96px;transform:translate(-50%,16px);background:var(--ink);color:#0A0B0B;font-size:12.5px;font-weight:500;border-radius:22px;padding:10px 16px;z-index:60;opacity:0;transition:.25s;white-space:nowrap;pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
-.inbox .it{display:flex;gap:11px;padding:12px 0;border-bottom:1px solid var(--line)}
+.inbox .it{display:flex;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
 .inbox .it:last-child{border-bottom:0}
-.inbox .unread{width:8px;height:8px;border-radius:50%;background:var(--teal2);margin-top:6px;flex:none}
-.empty{text-align:center;color:var(--mute);font-size:14px;padding:26px 0}
+.inbox .unread{width:6px;height:6px;border-radius:50%;background:var(--acc);margin-top:7px;flex:none;box-shadow:0 0 8px var(--acc)}
+.empty{text-align:center;color:var(--mute);font-size:13px;padding:28px 0}
 
-/* ---------- home simulator ---------- */
-.sim{width:420px;flex:none;background:var(--page2);border:1px solid var(--pline);border-radius:28px;padding:22px;color:var(--pink);position:sticky;top:28px}
-.sim h2{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--psoft);display:flex;justify-content:space-between;align-items:center}
-.sim .note{font-size:12.5px;color:var(--psoft);line-height:1.45;margin-top:6px}
-.clock{display:flex;align-items:baseline;gap:12px;margin:16px 0 4px}
-.clock b{font-size:48px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.clock span{color:var(--psoft);font-size:14px}
+/* simulator */
+.sim{width:400px;flex:none;color:var(--pink);position:sticky;top:72px}
+.sim h2{font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--psoft);display:flex;justify-content:space-between;align-items:center}
+.sim .note{font-size:12.5px;color:var(--psoft);line-height:1.5;margin-top:8px}
+.clock{display:flex;align-items:baseline;gap:12px;margin:22px 0 4px}
+.clock b{font-family:var(--mono);font-size:44px;font-weight:300;letter-spacing:-.04em}
+.clock span{color:var(--psoft);font-size:13px}
 .ctrl{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.sb2{height:36px;padding:0 12px;border-radius:11px;background:#1F3D37;border:1px solid var(--pline);font-size:13px;font-weight:600;color:var(--pink);display:inline-flex;align-items:center;gap:6px}
-.sb2.on{background:var(--teal2);border-color:var(--teal2)}
-.sb2 svg{width:15px;height:15px}
-.disp{margin:20px 0 6px;background:linear-gradient(180deg,#E9EFEC,#CFDAD6);border-radius:26px;padding:16px 16px 14px;color:#203430;position:relative}
-.disp .top2{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:600;color:#4D625D;margin-bottom:12px}
-.disp .led{width:10px;height:10px;border-radius:50%;background:#8FA39E;display:inline-block;margin-right:6px;vertical-align:-1px}
-.disp .led.g{background:#22B573;box-shadow:0 0 8px #22B573}
-.disp .led.r{background:#E0483D}
-.comps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.comp{height:96px;border-radius:16px;background:#F6F9F8;border:2px solid #BFCBC7;display:flex;flex-direction:column;justify-content:space-between;padding:8px;position:relative;transition:.3s}
-.comp .cl{font-size:11px;font-weight:600;color:#4D625D}
-.comp .ct{font-size:16px;font-weight:700}
+.sb2{height:34px;padding:0 12px;border-radius:10px;border:1px solid var(--pline);font-size:12.5px;font-weight:500;color:var(--pink);display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.02)}
+.sb2:hover{border-color:rgba(255,255,255,.2)}
+.sb2.on{border-color:var(--acc);color:var(--acc)}
+.sb2 svg{width:14px;height:14px}
+.disp{margin:20px 0 6px;background:linear-gradient(180deg,#ECEEED,#D3D7D5);border-radius:28px;padding:16px;color:#141716;position:relative;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 20px 60px rgba(0,0,0,.5)}
+.disp .top2{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:10.5px;font-weight:500;color:#5C6461;margin-bottom:14px;letter-spacing:.04em}
+.disp .led{width:7px;height:7px;border-radius:50%;background:#9AA19E;display:inline-block;margin-right:7px;vertical-align:1px}
+.disp .led.g{background:#1FCB86;box-shadow:0 0 8px #1FCB86}
+.disp .led.r{background:#FF5D52;box-shadow:0 0 8px #FF5D52}
+.comps{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.comp{height:94px;border-radius:16px;background:#F7F8F8;border:1px solid #C4CAC7;display:flex;flex-direction:column;justify-content:space-between;padding:9px;position:relative;transition:.3s}
+.comp .cl{font-size:10.5px;font-weight:500;color:#5C6461}
+.comp .ct{font-family:var(--mono);font-size:14px;font-weight:500}
 .comp .pills{display:flex;gap:3px;flex-wrap:wrap}
-.comp .pills i{width:10px;height:10px;border-radius:50%}
-.comp.empty{background:#DCE4E1;border-style:dashed}
+.comp .pills i{width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.comp.empty{background:#E0E4E2;border-style:dashed;opacity:.7}
 .comp.empty .pills{opacity:0}
-.comp.ring{border-color:#22B573;background:#E3FAEE;animation:glow 1.2s infinite}
-.comp.ring.loud{border-color:#E0483D;background:#FFEDEB;animation:glow2 .9s infinite}
-@keyframes glow{50%{box-shadow:0 0 0 6px rgba(34,181,115,.25)}}
-@keyframes glow2{50%{box-shadow:0 0 0 7px rgba(224,72,61,.25)}}
-.speech{margin-top:12px;background:#fff;border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.4;color:#203430;min-height:42px;display:flex;gap:8px;align-items:flex-start}
-.speech svg{width:17px;height:17px;flex:none;margin-top:1px;color:var(--teal)}
-.take{width:100%;height:54px;border-radius:16px;background:var(--amber);color:#2A1A00;font-weight:700;font-size:16px;margin-top:14px;display:flex;align-items:center;justify-content:center;gap:8px}
-.take:disabled{opacity:.45;cursor:default}
-.take svg{width:20px;height:20px}
-.toggles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-.log{margin-top:16px;border-top:1px solid var(--pline);padding-top:12px;max-height:170px;overflow:auto;font-size:12.5px;color:var(--psoft);line-height:1.6;scrollbar-width:thin}
-.log b{color:var(--pink);font-weight:600;font-variant-numeric:tabular-nums;margin-right:6px}
-.reset{font-size:12px;color:var(--psoft);text-decoration:underline;margin-top:10px}
+.comp.ring{border-color:#1FCB86;background:#EFFFF7;box-shadow:0 0 0 1px #1FCB86,0 0 24px rgba(31,203,134,.45);animation:glow 1.4s infinite}
+.comp.ring.loud{border-color:#FF5D52;background:#FFF1F0;box-shadow:0 0 0 1px #FF5D52,0 0 24px rgba(255,93,82,.45)}
+@keyframes glow{50%{box-shadow:0 0 0 1px currentColor,0 0 6px rgba(0,0,0,0)}}
+.speech{margin-top:12px;background:rgba(255,255,255,.7);border-radius:14px;padding:10px 12px;font-size:12.5px;line-height:1.45;color:#141716;min-height:42px;display:flex;gap:9px;align-items:flex-start}
+.speech svg{width:15px;height:15px;flex:none;margin-top:1px;color:#141716}
+.take{width:100%;height:50px;border-radius:14px;background:var(--pink);color:#0A0B0B;font-weight:600;font-size:14.5px;margin-top:14px;display:flex;align-items:center;justify-content:center;gap:9px;letter-spacing:-.01em}
+.take:disabled{opacity:.25;cursor:default}
+.take svg{width:17px;height:17px}
+.toggles{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.toggles .sb2{justify-content:center}
+.log{margin-top:18px;border-top:1px solid var(--pline);padding-top:12px;max-height:150px;overflow:auto;font-size:12px;color:var(--psoft);line-height:1.75;scrollbar-width:thin}
+.log b{font-family:var(--mono);color:var(--pink);font-weight:500;margin-right:10px}
+.reset{font-size:12px;color:var(--psoft);margin-top:12px;border-bottom:1px solid var(--pline)}
+.guide{border:1px solid var(--pline);border-radius:20px;padding:18px;margin:20px 0 4px;background:rgba(255,255,255,.02);position:relative;overflow:hidden}
+.guide:after{content:"";position:absolute;left:18px;right:18px;top:0;height:1px;background:linear-gradient(90deg,transparent,var(--acc),transparent);opacity:.6}
+.guide .gh{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:10.5px;font-weight:500;color:var(--acc);letter-spacing:.12em;text-transform:uppercase}
+.guide .dots{display:flex;gap:3px}.guide .dots i{width:14px;height:2px;border-radius:2px;background:var(--pline)}.guide .dots i.on{background:var(--acc)}
+.guide h4{font-size:19px;font-weight:600;margin:12px 0 6px;color:#fff;letter-spacing:-.025em}
+.guide p{font-size:13px;line-height:1.55;color:var(--psoft)}
+.guide p b{color:var(--pink);font-weight:500}
+.guide .gb{display:flex;gap:8px;margin-top:16px}
+.gnext{flex:1;height:44px;border-radius:12px;background:var(--acc);color:#04110C;font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px;letter-spacing:-.01em}
+.gnext svg{width:15px;height:15px}
+.manual{margin-top:18px;border-top:1px solid var(--pline);padding-top:14px}
+.manual summary{cursor:pointer;font-family:var(--mono);font-size:10.5px;font-weight:500;color:var(--psoft);list-style:none;display:flex;justify-content:space-between;text-transform:uppercase;letter-spacing:.12em}
+.manual summary::-webkit-details-marker{display:none}
+.mobLink{display:none;margin-left:auto;font-size:12px;color:var(--acc);font-weight:500;text-decoration:none}
 
 @media (max-width:900px){
-  .stage{flex-direction:column;align-items:center;padding:12px 10px 30px;gap:18px}
-  .intro{position:static;margin-bottom:-4px}
-  .sim{width:100%;max-width:420px;position:static}
+  .mobLink{display:inline-block}
+  .intro{position:static;width:100%;max-width:400px;margin:0 auto}
+  .stage{flex-direction:column;align-items:center;padding:18px 12px 40px;gap:22px}
+  .sim{width:100%;max-width:400px;position:static}
 }
 @media (max-width:480px){
-  .stage{padding:0 0 24px}
-  .intro{padding:12px 16px 0}
-  .phone{width:100%;height:calc(100svh - 10px);border-radius:0;padding:0;box-shadow:none}
+  .stage{padding:0 0 32px}
+  .intro{padding:14px 18px 6px;max-width:none}
+  .phone{width:100%;height:calc(100svh - 44px);border-radius:0;padding:0;box-shadow:none}
   .screenWrap{border-radius:0}
   .notch{display:none}
-  .sim{border-radius:22px;width:calc(100% - 20px)}
+  .sim{width:calc(100% - 32px)}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="intro"><div class="dot"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>NaCzas <small>MVP · aplikacja dla rodziny</small></div>
+<div class="intro"><div class="dot"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>NaCzas <small>MVP · aplikacja dla rodziny</small><a class="mobLink" href="#sim">Pokaz krok po kroku ↓</a></div>
 <div class="stage">
   <div class="phone" id="phone">
     <div class="screenWrap">
       <div class="notch"></div>
       <div class="sbar"><span id="sbTime">12:52</span><span class="ic">
-        <svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="#10231F"/><rect x="4.5" y="5" width="3" height="6" rx="1" fill="#10231F"/><rect x="9" y="2.5" width="3" height="8.5" rx="1" fill="#10231F"/><rect x="13.5" y="0" width="3" height="11" rx="1" fill="#10231F"/></svg>
-        <svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3" fill="none" stroke="#10231F" opacity=".4"/><rect x="2" y="2" width="16" height="8" rx="1.6" fill="#10231F"/><rect x="22.5" y="4" width="1.8" height="4" rx=".9" fill="#10231F" opacity=".4"/></svg></span></div>
+        <svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="#EDEFEE"/><rect x="4.5" y="5" width="3" height="6" rx="1" fill="#EDEFEE"/><rect x="9" y="2.5" width="3" height="8.5" rx="1" fill="#EDEFEE"/><rect x="13.5" y="0" width="3" height="11" rx="1" fill="#EDEFEE"/></svg>
+        <svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3" fill="none" stroke="#EDEFEE" opacity=".4"/><rect x="2" y="2" width="16" height="8" rx="1.6" fill="#EDEFEE"/><rect x="22.5" y="4" width="1.8" height="4" rx=".9" fill="#EDEFEE" opacity=".4"/></svg></span></div>
       <div class="scroll" id="scr"></div>
       <nav class="tabbar" id="tabs"></nav>
       <div class="push" id="push"></div>
@@ -317,14 +357,14 @@ function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a
 /* ================= state ================= */
 const SKEY='naczas-rodzina-v2';
 let S;
-const COLORS=['#2E9C86','#E89A1C','#6B7FD7','#D2453B','#9B6BC2','#3D8FD1','#C27A3E'];
+const COLORS=['#9EF0C9','#F5B54A','#8FA8FF','#FF7A6E','#C9A2FF','#6FD3FF','#D9D9D9'];
 
 function freshState(){
   const now=new Date(); now.setHours(12,52,0,0);
   const st={
     now:now.getTime(),
     me:{name:'Kasia'},
-    senior:{name:'Halina',call:'Mama',city:'Kielce',dist:'180 km'},
+    senior:{name:'Halina',voc:'Halino',gen:'Haliny',call:'Mama',city:'Kielce',dist:'180 km'},
     slots:[{k:'rano',l:'Rano',t:'08:00'},{k:'poludnie',l:'Południe',t:'13:00'},{k:'wieczor',l:'Wieczór',t:'19:00'},{k:'noc',l:'Przed snem',t:'22:00'}],
     meds:[
       {id:1,name:'Metformina',dose:'500 mg',slots:['rano','wieczor'],food:true,stock:24,note:'po posiłku',color:COLORS[0]},
@@ -345,7 +385,7 @@ function freshState(){
     cassetteUntil:null,
     doses:{}, fired:{}, ack:{}, queue:[],
     inbox:[], log:[], msgs:[], orders:{},
-    tab:'home', selDay:null, playing:false, speed:1, stockWarned:{}
+    tab:'home', selDay:null, playing:false, speed:1, stockWarned:{}, guide:0, welcomed:false
   };
   // cassette: filled until Tuesday evening
   const c=new Date(now); c.setDate(c.getDate()+3); st.cassetteUntil=dk(c)+' 19:00';
@@ -371,7 +411,7 @@ function freshState(){
     {id:1,ts:now.getTime()-4*3600e3-46*60e3,kind:'ok',title:'Mama wzięła leki poranne',body:'08:06 · Metformina, Bisoprolol',read:true},
     {id:2,ts:now.getTime()-20*3600e3,kind:'info',title:'Tygodniowe podsumowanie',body:'Ostatnie 7 dni: 26 z 28 dawek na czas.',read:true}
   );
-  st.msgs.push({ts:now.getTime()-26*3600e3,text:'Mamo, w niedzielę przyjeżdżam o 14, ugotuj pierogi 🙂',heard:'wczoraj 10:41'});
+  st.msgs.push({ts:now.getTime()-26*3600e3,text:'Mamo, w niedzielę przyjeżdżam o 14, ugotuj pierogi',heard:'wczoraj 10:41'});
   return st;
 }
 function load(){try{const j=localStorage.getItem(SKEY);if(j){S=JSON.parse(j);return}}catch(e){}S=freshState()}
@@ -445,8 +485,8 @@ function step(){
     const m=nm-toMin(s.t); if(m<0)return;
     const key=day+s.k, ack=S.ack[key];
     const meds=medsFor(s.k).map(x=>x.name).join(', ');
-    if(m===0&&fire(key+'r0')){hlog(`Dozownik: światło + głos (${s.l})`);speak(`Pani ${S.senior.name}, czas na leki. ${s.l}. Proszę wyjąć leki z podświetlonej przegródki.`)}
-    if(m===S.esc.repeat&&fire(key+'r1')){hlog(`Powtórne przypomnienie, głośniej (${s.l})`);speak(`Pani ${S.senior.name}, przypominam o lekach. Przegródka ${s.l.toLowerCase()} czeka.`)}
+    if(m===0&&fire(key+'r0')){hlog(`Dozownik: światło + głos (${s.l})`);speak(`Pani ${S.senior.voc||S.senior.name}, czas na leki. ${s.l}. Proszę wyjąć leki z podświetlonej przegródki.`)}
+    if(m===S.esc.repeat&&fire(key+'r1')){hlog(`Powtórne przypomnienie, głośniej (${s.l})`);speak(`Pani ${S.senior.voc||S.senior.name}, przypominam o lekach. Przegródka ${s.l.toLowerCase()} czeka.`)}
     if(!S.device.online)return; // brak danych → bez fałszywych alarmów
     if(m===S.esc.notify&&fire(key+'n')){
       hlog(`Powiadomiono: ${S.chain[0].name}`);
@@ -454,7 +494,7 @@ function step(){
     }
     if(m===S.esc.neighbor&&!ack&&fire(key+'b')){
       const c=S.chain[1];
-      if(c){hlog(`SMS do: ${c.name} – „proszę zajrzeć do p. ${S.senior.name}”`);notify('info',`Poproszono o pomoc: ${c.name}`,`Brak reakcji przez ${S.esc.neighbor} min — wysłaliśmy SMS z prośbą o zajrzenie do mamy.`)}
+      if(c){hlog(`SMS do: ${c.name} – „proszę zajrzeć do p. ${S.senior.gen||S.senior.name}”`);notify('info',`Poproszono o pomoc: ${c.name}`,`Brak reakcji przez ${S.esc.neighbor} min — wysłaliśmy SMS z prośbą o zajrzenie do mamy.`)}
     }
     if(m===S.esc.neighbor+30&&!ack&&fire(key+'c')){
       const c=S.chain[2];
@@ -486,7 +526,7 @@ function nextSlotGap(){
 /* the senior takes pills from the dispenser */
 function takePills(){
   const day=today();
-  const cand=S.slots.filter(s=>{const x=slotState(day,s);return x.st==='due'||x.st==='alert'||x.st==='unk'||(x.st==='up'&&x.in<=60)});
+  const cand=S.slots.filter(s=>{const x=slotState(day,s);return (x.st==='due'||x.st==='alert'||x.st==='unk'||(x.st==='up'&&x.in<=30))&&!S.queue.some(q=>q.day===day&&q.k===s.k)});
   if(!cand.length)return;
   const s=cand[0], m=nowMin()-toMin(s.t);
   const rec={st:'taken',at:hm(nowMin()),late:m>=S.esc.notify,early:m<0};
@@ -523,6 +563,12 @@ function chip(x,s){
   }
 }
 
+function steps(m,ack,kind){
+  const c=S.chain;
+  const st=[{at:0,l:'Dozownik<br>przypomina'},{at:S.esc.notify,l:'Alarm<br>u Ciebie'},{at:S.esc.neighbor,l:esc((c[1]?c[1].name:'—').replace('Pan ',''))+'<br>SMS'},{at:S.esc.neighbor+30,l:esc(c[2]?c[2].name:'—')+'<br>SMS'},{at:S.esc.miss,l:'Dawka<br>blokowana'}];
+  let cur=0;st.forEach((x,i)=>{if(m>=x.at)cur=i});
+  return `<div class="steps">${st.map((x,i)=>`<div class="sp ${i<cur?'done':i===cur?'now':ack&&i>1?'held':''}"><i></i><span>${x.l}<br><span style="font-weight:500;opacity:.8">${i===0?'0':x.at}′</span></span></div>`).join('')}</div>`;
+}
 function statusCard(){
   const day=today(), name=S.senior.call;
   const states=S.slots.map(s=>({s,x:slotState(day,s)})).filter(o=>o.x.st!=='none');
@@ -537,9 +583,15 @@ function statusCard(){
     const meds=medsFor(al.s.k).map(m=>m.name).join(', ');
     const nb=S.chain[1];
     const nbDone=al.x.m>=S.esc.neighbor&&!ack;
+    if(ack) return `<div class="status st-due"><div class="lab"><span class="pulse"></span> Czekamy na mamę</div>
+      <div class="big">Leki z ${al.s.t} jeszcze w dozowniku</div>
+      <div class="desc">${esc(ack.txt)} Dozownik dalej przypomina — dostaniesz potwierdzenie, gdy mama je wyjmie.</div>
+      ${steps(al.x.m,ack)}
+      <div class="acts"><button class="btn b-line" data-act="call">${I('phone')}Zadzwoń</button><button class="btn b-line" data-act="askNb" data-v="${al.s.k}">Poproś sąsiada</button></div></div>`;
     return `<div class="status st-alert"><div class="lab"><span class="pulse"></span> Wymaga uwagi</div>
       <div class="big">${name} nie wzięła leków z ${al.s.t}</div>
       <div class="desc">Dozownik świeci i przypomina głosowo od ${al.x.m} min. W przegródce: ${esc(meds)}.</div>
+      ${steps(al.x.m,ack)}
       ${ack?`<div class="ack">${I('check',2.4).replace('<svg','<svg width="14" height="14" style="vertical-align:-2px;margin-right:4px"')}${esc(ack.txt)}</div>`:
        nbDone?`<div class="ack">SMS do: ${esc(nb.name)} wysłany o ${hm(toMin(al.s.t)+S.esc.neighbor)}.</div>`:
        `<div class="ack">Za ${S.esc.neighbor-al.x.m} min automatycznie poprosimy: ${esc(nb?nb.name:'—')}.</div>`}
@@ -549,7 +601,7 @@ function statusCard(){
   if(du){
     return `<div class="status st-due"><div class="lab"><span class="pulse"></span> Teraz u mamy</div>
       <div class="big">Dozownik przypomina o lekach z ${du.s.t}</div>
-      <div class="desc">Od ${du.x.m} min. To normalne — zwykle mama potrzebuje kilku minut. Powiadomimy Cię, jeśli nie zareaguje w ciągu ${S.esc.notify} min.</div></div>`;
+      <div class="desc">Od ${du.x.m} min. To normalne — zwykle mama potrzebuje kilku minut. Powiadomimy Cię, jeśli nie zareaguje w ciągu ${S.esc.notify} min.</div>${steps(du.x.m,null)}</div>`;
   }
   const next=states.find(o=>o.x.st==='up');
   const taken=states.filter(o=>o.x.st==='taken').length, past=states.filter(o=>o.x.st!=='up').length;
@@ -564,7 +616,7 @@ function timeline(day){
   const items=S.slots.filter(s=>medsFor(s.k).length).map(s=>{
     const x=slotState(day,s);
     const meds=medsFor(s.k).map(m=>`${m.name} ${m.dose}`).join(' · ');
-    return `<div class="tli"><div class="t">${s.t}</div><div><div class="n">${s.l}</div><div class="m">${esc(meds)}${x.why?`<br><i>${esc(x.why)}</i>`:''}</div></div><div>${chip(x,s)}</div></div>`;
+    return `<button class="tli" data-act="slot" data-v="${s.k}" data-d="${day}"><div class="t">${s.t}</div><div><div class="n">${s.l}</div><div class="m">${esc(meds)}${x.why?`<br><i>${esc(x.why)}</i>`:''}</div></div><div>${chip(x,s)}</div></button>`;
   }).join('');
   return `<div class="card tl">${items}</div>`;
 }
@@ -587,7 +639,7 @@ function home(){
   const unread=S.inbox.filter(n=>!n.read).length;
   return `
   <div class="top"><div><div class="hi">Cześć, ${esc(S.me.name)}</div><div class="sub">${I('pin').replace('<svg','<svg width="13" height="13"')} ${esc(S.senior.call)} · ${esc(S.senior.city)} · ${esc(S.senior.dist)} od Ciebie</div></div>
-  <button class="bell" data-act="inbox" aria-label="Powiadomienia">${I('bell')}${unread?`<span class="badge">${unread}</span>`:''}</button></div>
+  <div class="hdrBtns"><button class="bell callTop" data-act="call" aria-label="Zadzwoń do mamy">${I('phone')}</button><button class="bell" data-act="inbox" aria-label="Powiadomienia">${I('bell')}${unread?`<span class="badge">${unread}</span>`:''}</button></div></div>
   ${statusCard()}
   <div class="h3">Dziś · ${DOW[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}</div>
   ${timeline(today())}
@@ -597,7 +649,7 @@ function home(){
   <div class="kv"><div><b>${dev.battery}%</b><span>bateria awaryjna</span></div><div><b>${S.settings.volume}%</b><span>głośność</span></div><div><b>${cas?DOWS[fromDk(cas[0]).getDay()]+' '+cas[1]:'—'}</b><span>kasetka do</span></div></div></div>
   <div class="h3">Ostatnie 7 dni</div>
   <div class="card"><div class="row" style="justify-content:space-between;align-items:flex-end"><div><div class="bigpct">${w.pct}%</div><div class="sm">dawek wziętych na czas</div></div><button class="link" data-act="tab" data-v="hist">Historia ${I('chev').replace('<svg','<svg width="14" height="14" style="vertical-align:-2px"')}</button></div>
-  <div class="week">${w.per.map(p=>{const pc=p.t?p.o/p.t:1;return`<div class="col"><div class="bar" style="height:${Math.max(8,pc*62)}px;background:${pc>=.99?'var(--teal2)':pc>=.7?'#7FC4B3':'var(--amber)'}"></div><span>${DOWS[p.d.getDay()]}</span></div>`}).join('')}</div></div>
+  <div class="week">${w.per.map(p=>{const pc=p.t?p.o/p.t:1;return`<div class="col"><div class="bar" style="height:${Math.max(6,pc*56)}px;background:${pc>=.99?'var(--acc)':pc>=.7?'rgba(158,240,201,.4)':'var(--amber)'}"></div><span>${DOWS[p.d.getDay()]}</span></div>`}).join('')}</div></div>
   <div class="h3">Wiadomość do mamy</div>
   <div class="card"><div class="row"><div class="ico i-teal">${I('spk')}</div><div class="grow"><div class="ttl">Dozownik przeczyta ją na głos</div><div class="sm">Mama potwierdza przyciskiem, że usłyszała.</div></div></div><button class="btn b-soft" style="width:100%;margin-top:12px" data-act="tab" data-v="more" data-scroll="msg">Napisz wiadomość</button></div>
   <div style="height:6px"></div>`;
@@ -625,21 +677,21 @@ function hist(){
   let cells='';
   for(let i=0;i<35;i++){
     const d=new Date(start);d.setDate(d.getDate()+i);const key=dk(d);
-    let bg='#F1F4F3',fg='var(--mute)';
+    let bg='rgba(255,255,255,.035)',fg='var(--mute)';
     if(key<=today()&&S.doses[key]!==undefined||key===today()){
       let o=0,t=0;S.slots.forEach(s=>{if(!medsFor(s.k).length)return;const x=slotState(key,s);if(['up','due','unk'].includes(x.st)||x.st==='skipped')return;t++;if(x.st==='taken'&&!x.late)o++;else if(x.st==='taken')o+=.5});
       const pc=t?o/t:1;
-      if(t){bg=pc>=.99?'#138A76':pc>=.74?'#7FC4B3':pc>=.5?'#F5C46B':'#E9786E';fg=pc>=.99?'#fff':'#10231F'}else if(key===today()){bg='#E2F1EC';fg='var(--teal)'}
+      if(t){bg=pc>=.99?'rgba(158,240,201,.85)':pc>=.74?'rgba(158,240,201,.32)':pc>=.5?'rgba(245,181,74,.45)':'rgba(255,93,82,.55)';fg=pc>=.99?'#04110C':'#EDEFEE'}else if(key===today()){bg='rgba(158,240,201,.1)';fg='var(--acc)'}
     }
     const fut=key>today();
-    cells+=`<button ${fut?'disabled':''} class="${key===sel?'sel':''}" style="background:${fut?'transparent':bg};color:${fut?'#C7D1CE':fg}" data-act="day" data-v="${key}">${d.getDate()}</button>`;
+    cells+=`<button ${fut?'disabled':''} class="${key===sel?'sel':''}" style="background:${fut?'transparent':bg};color:${fut?'#2E3432':fg}" data-act="day" data-v="${key}">${d.getDate()}</button>`;
   }
   const slotPct=S.slots.filter(s=>medsFor(s.k).length).map(s=>{let o=0,t=0;for(let i=1;i<=30;i++){const d=nowD();d.setDate(d.getDate()-i);const x=slotState(dk(d),s);if(x.st==='skipped')continue;t++;if(x.st==='taken'&&!x.late)o++}return{s,p:t?Math.round(o/t*100):100}});
   const sd=fromDk(sel);
   return `<div class="top"><div><div class="hi">Historia</div><div class="sub">Ostatnie 30 dni</div></div><button class="btn b-soft" style="height:40px" data-act="report">${I('doc')}Raport</button></div>
   <div class="card"><div class="row" style="justify-content:space-between"><div><div class="bigpct">${w30.pct}%</div><div class="sm">dawek na czas (30 dni)</div></div><div style="text-align:right"><div class="ttl" style="color:${diff>=0?'var(--teal)':'var(--red)'}">${diff>=0?'▲':'▼'} ${Math.abs(diff)} pkt</div><div class="xs">ten tydzień vs poprzedni</div></div></div>
   <div class="cal">${['Pn','Wt','Śr','Cz','Pt','So','Nd'].map(x=>`<div class="hd">${x}</div>`).join('')}${cells}</div>
-  <div class="legend"><span><i style="background:#138A76"></i>wszystko</span><span><i style="background:#7FC4B3"></i>prawie</span><span><i style="background:#F5C46B"></i>połowa</span><span><i style="background:#E9786E"></i>słabo</span></div></div>
+  <div class="legend"><span><i style="background:rgba(158,240,201,.85)"></i>wszystko</span><span><i style="background:rgba(158,240,201,.32)"></i>prawie</span><span><i style="background:rgba(245,181,74,.45)"></i>połowa</span><span><i style="background:rgba(255,93,82,.55)"></i>słabo</span></div></div>
   <div class="h3">${sel===today()?'Dziś':DOW[sd.getDay()]+', '+sd.getDate()+' '+MON[sd.getMonth()]}</div>
   ${timeline(sel)}
   <div class="h3">Która pora sprawia kłopot?</div>
@@ -661,7 +713,7 @@ function more(){
 
   <div class="h3" id="msg">Wiadomość głosowa do mamy</div>
   <div class="card"><textarea class="msg" id="msgTxt" maxlength="160" placeholder="Np. Mamo, zadzwonię wieczorem o 19"></textarea>
-  <div class="quick">${['Zadzwonię wieczorem 📞','Pamiętaj o wodzie do tabletek','Jutro przyjeżdża Tomek','Kocham Cię, mamo'].map(q=>`<button data-act="quick">${q}</button>`).join('')}</div>
+  <div class="quick">${['Zadzwonię wieczorem','Pamiętaj o wodzie do tabletek','Jutro przyjeżdża Tomek','Kocham Cię, mamo'].map(q=>`<button data-act="quick">${q}</button>`).join('')}</div>
   <button class="btn b-teal" style="width:100%" data-act="sendMsg">${I('spk')}Wyślij do dozownika</button>
   ${S.msgs.length?`<div class="msgs" style="margin-top:10px">${S.msgs.slice(0,3).map(m=>`<div class="it">„${esc(m.text)}”<div class="xs" style="margin-top:3px">${dayLabel(m.ts)} ${timeStr(m.ts)} · ${m.heard?`<span style="color:var(--teal);font-weight:600">✓ mama odsłuchała ${esc(m.heard)}</span>`:'czeka, aż mama odsłucha'}</div></div>`).join('')}</div>`:''}</div>
 
@@ -716,6 +768,36 @@ function medForm(id){
   ${id!=='new'?`<button class="btn" style="width:100%;color:var(--red);margin-top:6px" data-act="delMed" data-v="${m.id}">Usuń lek</button>`:''}`;
 }
 
+function slotDetail(day,k){
+  const s=slotBy(k),x=slotState(day,s),t0=toMin(s.t);const isToday=day===today();
+  const ev=[];
+  const past=x.st!=='up';
+  if(past){ev.push([s.t,'Dozownik zaświecił przegródkę i powiedział: „czas na leki”']);}
+  const reach=x.st==='taken'?toMin(x.at)-t0:x.st==='missed'?S.esc.miss:(x.m||0);
+  if(past&&reach>=S.esc.repeat)ev.push([hm(t0+S.esc.repeat),'Powtórne, głośniejsze przypomnienie']);
+  if(past&&reach>=S.esc.notify)ev.push([hm(t0+S.esc.notify),'Powiadomienie na Twój telefon']);
+  if(S.ack[day+k])ev.push([S.ack[day+k].at||'—',S.ack[day+k].txt]);
+  else if(past&&reach>=S.esc.neighbor)ev.push([hm(t0+S.esc.neighbor),`SMS do: ${S.chain[1]?S.chain[1].name:'—'}`]);
+  if(x.st==='taken')ev.push([x.at,'Mama wyjęła leki z przegródki ✓']);
+  if(x.st==='missed')ev.push([hm(t0+S.esc.miss),'Przegródka zablokowana — dawka pominięta']);
+  if(x.st==='skipped')ev.push(['—','Wyjaśnione przez rodzinę: '+(x.why||'')]);
+  const meds=medsFor(k);
+  return `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div><div class="ttl" style="font-size:20px">${s.t}</div><div class="xs">${isToday?'dziś':niceDay(day)}</div></div>${chip(x,s)}</div>
+  <div class="card" style="padding:4px 14px">${meds.map(m=>`<div class="medrow"><span class="pill" style="background:${m.color}"></span><div class="grow"><div class="ttl" style="font-size:14px">${esc(m.name)} ${esc(m.dose)}</div><div class="xs">${m.food?'z jedzeniem':'niezależnie od posiłku'}${m.note?' · '+esc(m.note):''}</div></div></div>`).join('')}</div>
+  <div class="h3" style="margin-top:16px">${past?'Co się działo':'Co się wydarzy'}</div>
+  <div class="card" style="padding:4px 14px">${past?ev.map(e=>`<div class="evt"><b>${e[0]}</b><span>${esc(e[1])}</span></div>`).join(''):
+   `<div class="evt"><b>${s.t}</b><span>Dozownik zaświeci przegródkę i przypomni głosem</span></div><div class="evt"><b>${hm(t0+S.esc.notify)}</b><span>Jeśli mama nie zareaguje — powiadomimy Cię</span></div><div class="evt"><b>${hm(t0+S.esc.neighbor)}</b><span>Dalej bez reakcji — SMS do: ${esc(S.chain[1]?S.chain[1].name:'—')}</span></div>`}</div>
+  ${isToday&&(x.st==='alert'||x.st==='due')?`<div class="acts"><button class="btn b-teal" data-act="call">${I('phone')}Zadzwoń</button><button class="btn b-line" data-act="explain" data-v="${k}">Wyjaśnij</button></div>`:''}
+  <button class="btn b-line" style="width:100%;margin-top:12px" data-act="tab" data-v="plan">Zmień godzinę lub leki</button>`;
+}
+function welcomeHtml(){
+  return `<div class="welcome"><div class="sm" style="margin-bottom:16px">To jest aplikacja dla bliskich seniora, którzy mieszkają daleko. Tak wygląda telefon Kasi z Warszawy — jej mama mieszka sama w Kielcach i ma dozownik NaCzas.</div>
+  <div class="pt"><div class="n">01</div><div><div class="ttl">Jeden rzut oka</div><div class="sm">Kolor karty mówi wszystko: zielony – w porządku, żółty – mama właśnie bierze leki, czerwony – trzeba zareagować.</div></div></div>
+  <div class="pt"><div class="n">02</div><div><div class="ttl">Alarm tylko, gdy trzeba</div><div class="sm">Najpierw przypomina dozownik. Ty dostajesz powiadomienie dopiero po 30 min bez reakcji, a potem sąsiad SMS-a.</div></div></div>
+  <div class="pt"><div class="n">03</div><div><div class="ttl">Wszystko zdalnie</div><div class="sm">Plan leków, godziny, zapasy i wiadomości głosowe do mamy — bez jeżdżenia 180 km.</div></div></div>
+  <button class="btn b-teal" style="width:100%;margin-top:6px" data-act="welcomeOk">Zaczynamy</button>
+  <div class="xs" style="text-align:center;margin-top:10px">Obok (lub niżej na telefonie) jest pokaz krok po kroku.</div></div>`;
+}
 function refillHtml(){
   const n=nowD();let head='<tr><th></th>';const rows={};
   for(let i=0;i<7;i++){const d=new Date(n);d.setDate(d.getDate()+i);head+=`<th>${DOWS[d.getDay()]}<br>${d.getDate()}</th>`}
@@ -749,7 +831,7 @@ Dane z dozownika NaCzas (czas wyjęcia leków z przegródki).`;
 let pushT;
 function showPush(n){
   const el=document.getElementById('push');
-  el.innerHTML=`<div class="appi" style="background:${n.kind==='alert'?'var(--red)':n.kind==='warn'?'var(--amber)':'var(--teal)'}">${I(n.kind==='alert'?'bell':n.kind==='warn'?'bolt':n.kind==='info'?'msg':'check',2.4)}</div><div class="grow"><div class="meta"><span>NaCzas</span><span>teraz</span></div><b>${esc(n.title)}</b><p>${esc(n.body)}</p></div>`;
+  el.innerHTML=`<div class="appi" style="background:${n.kind==='alert'?'var(--red)':n.kind==='warn'?'var(--amber)':'var(--acc)'}">${I(n.kind==='alert'?'bell':n.kind==='warn'?'bolt':n.kind==='info'?'msg':'check',2.4)}</div><div class="grow"><div class="meta"><span>NaCzas</span><span>teraz</span></div><b>${esc(n.title)}</b><p>${esc(n.body)}</p></div>`;
   el.dataset.kind=n.kind;el.classList.add('on');
   try{if(n.kind==='alert'&&navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}
   clearTimeout(pushT);pushT=setTimeout(()=>el.classList.remove('on'),n.kind==='alert'?6500:4200);
@@ -768,12 +850,14 @@ function renderSim(){
     if(S.queue.some(q=>q.day===day&&q.k===s.k)){cls='comp empty'}
     return `<div class="${cls}"><div class="cl">${s.l}</div><div class="pills">${meds.map(m=>`<i style="background:${m.color}"></i>`).join('')}</div><div class="ct">${s.t}</div></div>`;
   }).join('');
-  const canTake=S.slots.some(s=>{const x=slotState(day,s);return (x.st==='due'||x.st==='alert'||x.st==='unk'||(x.st==='up'&&x.in<=60))&&!S.queue.some(q=>q.day===day&&q.k===s.k)});
+  const takeSlot=S.slots.find(s=>{const x=slotState(day,s);return (x.st==='due'||x.st==='alert'||x.st==='unk'||(x.st==='up'&&x.in<=30))&&!S.queue.some(q=>q.day===day&&q.k===s.k)});const canTake=!!takeSlot;
   const pending=S.msgs.find(m=>!m.heard);
   const d=nowD();
-  sim.innerHTML=`<h2><span>U mamy w domu · ${esc(S.senior.city)}</span><span class="tag" style="background:#2b4a43;color:#CFE3DC">symulacja</span></h2>
+  sim.innerHTML=`<h2><span>U mamy w domu · ${esc(S.senior.city)}</span><span class="tag" style="color:var(--psoft)">symulacja</span></h2>
   <div class="note">Tego panelu rodzina nie widzi. Pokazuje, co w tym czasie dzieje się w mieszkaniu mamy, żeby dało się przetestować aplikację.</div>
+  ${guideHtml()}
   <div class="clock"><b>${hm(nowMin())}</b><span>${DOW[d.getDay()]}, ${d.getDate()} ${MON[d.getMonth()]}</span></div>
+  <details class="manual" ${S.manualOpen?'open':''}><summary>Sterowanie ręczne <span>▾</span></summary>
   <div class="ctrl">
     <button class="sb2 ${S.playing?'on':''}" data-act="play">${I(S.playing?'pause':'play')}${S.playing?'Pauza':'Puść czas'}</button>
     ${[1,5,15].map(v=>`<button class="sb2 ${S.speed===v?'on':''}" data-act="speed" data-v="${v}">×${v} min/s</button>`).join('')}
@@ -782,22 +866,42 @@ function renderSim(){
     <button class="sb2" data-act="adv" data-v="10">+10 min</button>
     <button class="sb2" data-act="adv" data-v="30">+30 min</button>
     <button class="sb2" data-act="adv" data-v="next">Do następnej pory</button>
-  </div>
+  </div></details>
   <div class="disp"><div class="top2"><span><span class="led ${S.device.online?'g':'r'}"></span>NaCzas · dozownik</span><span>${S.device.online?'Wi-Fi + LTE':'brak sieci'}</span></div>
    <div class="comps">${comps}</div>
-   <div class="speech">${I('spk')}<span>${speechTxt?esc(speechTxt):'<span style="color:#7A8C88">Dozownik milczy.</span>'}</span></div>
+   <div class="speech">${I('spk')}<span>${speechTxt?esc(speechTxt):'<span style="color:#7A8280">Dozownik milczy.</span>'}</span></div>
   </div>
-  <button class="take" data-act="take" ${canTake?'':'disabled'}>${I('pill')}Mama wyjmuje leki</button>
-  ${pending?`<button class="take" style="background:#CFE3DC;margin-top:8px" data-act="heard">${I('spk')}Mama odsłuchuje wiadomość</button>`:''}
+  <button class="take" data-act="take" ${canTake?'':'disabled'}>${I('pill')}${canTake?'Mama wyjmuje leki · '+takeSlot.l:'Teraz nie ma leków do wyjęcia'}</button>
+  ${pending?`<button class="take" style="background:transparent;color:var(--pink);border:1px solid var(--pline);margin-top:8px" data-act="heard">${I('spk')}Mama odsłuchuje wiadomość</button>`:''}
   <div class="toggles">
     <button class="sb2 ${S.device.online?'':'on'}" data-act="net">${I('wifi')}${S.device.online?'Wyłącz internet':'Włącz internet'}</button>
     <button class="sb2 ${S.settings.sound?'on':''}" data-act="sound">${I('spk')}Dźwięk ${S.settings.sound?'wł.':'wył.'}</button>
   </div>
   <div class="log">${S.log.slice(0,30).map(l=>`<div><b>${l.t}</b>${esc(l.x)}</div>`).join('')}</div>
   <button class="reset" data-act="reset">Zacznij demo od nowa</button>`;
+  const det=sim.querySelector('details.manual');if(det)det.addEventListener('toggle',()=>{S.manualOpen=det.open;save()});
 }
 
 function renderAll(){renderPhone();renderSim()}
+
+/* ================= guided demo ================= */
+function goTo(t){let m=toMin(t)-nowMin();if(m<0)m+=1440;for(let i=0;i<m;i++)step()}
+function ackCall(){const day=today();const al=S.slots.find(s=>['alert','due'].includes(slotState(day,s).st));if(al){S.ack[day+al.k]={at:hm(nowMin()),txt:`Rozmawiałaś z mamą o ${hm(nowMin())} — weźmie leki. Wstrzymaliśmy SMS do sąsiada.`};hlog('Telefon od Kasi – mama odebrała')}return al}
+const GUIDE=[
+ {t:'Zwykłe południe',d:'Kasia jest w pracy w Warszawie, 180 km od mamy. Zerka na telefon: <b>zielona karta</b> — mama wzięła leki o 8:06. Nic nie musi robić.',run(){const k=S.guide;S=freshState();S.welcomed=true;S.guide=k}},
+ {t:'13:00 — pora leków',d:'U mamy dozownik <b>świeci i mówi</b>. Kasia widzi <b>żółtą kartę</b> z paskiem etapów — to normalne, mama ma chwilę. Brak powiadomień, brak stresu.',run(){goTo(slotBy('poludnie').t)}},
+ {t:'13:30 — mama nie reaguje',d:'Minęło 30 min. Kasia dostaje <b>powiadomienie</b>, karta robi się <b>czerwona</b>, a pasek pokazuje, że za 30 min SMS dostanie sąsiad.',run(){goTo(hm(toMin(slotBy('poludnie').t)+S.esc.notify))}},
+ {t:'Kasia dzwoni do mamy',d:'Jedno kliknięcie <b>„Zadzwoń”</b>. Mama mówi, że zaraz weźmie leki — Kasia to zaznacza i <b>alarm się wycisza</b>, sąsiad nie dostaje SMS-a.',run(){ackCall();toast('Rozmowa zapisana — alarm wstrzymany')}},
+ {t:'Mama wyjmuje leki',d:'Mama otwiera przegródkę. Dozownik zapisuje godzinę, a Kasia dostaje <b>potwierdzenie</b>. Karta znów jest zielona.',run(){for(let i=0;i<4;i++)step();takePills()}},
+ {t:'Wieczorem pada internet',d:'U mamy wyłączył się router. Dozownik <b>dalej przypomina i wydaje leki</b>, ale Kasia widzi <b>szarą kartę</b> — wie, że dane nie dochodzą i nie dostaje fałszywych alarmów.',run(){goTo('18:40');S.device.online=false;S.device.offSince=S.now;hlog('Internet u mamy przestał działać');for(let i=0;i<20;i++)step()}},
+ {t:'Internet wraca',d:'Mama wzięła wieczorne leki bez sieci. Po powrocie internetu wszystko się <b>synchronizuje</b> — historia jest kompletna. Zajrzyj teraz w <b>Historię</b> i <b>Plan leków</b>.',run(){goTo('19:06');takePills();S.device.online=true;const q=S.queue.length;S.queue.forEach(x=>setRec(x.day,x.k,x.rec));S.queue=[];S.device.offSince=null;hlog('Dozownik znów online');notify('ok','Dozownik znów online',q?`Zsynchronizowano: ${q} ${q===1?'dawka wzięta':'dawki wzięte'} w czasie przerwy.`:'Połączenie przywrócone.')}},
+];
+function guideHtml(){
+  const g=S.guide||0,cur=GUIDE[Math.max(0,g-1)];
+  if(g===0)return `<div class="guide"><div class="gh"><span>Pokaz krok po kroku</span><span>7 kroków · ok. 2 min</span></div><h4>Zobacz jeden dzień z życia rodziny</h4><p>Klikaj <b>Dalej</b>, a czas i zdarzenia u mamy przesuną się same. Patrz, co w tym czasie dzieje się na telefonie Kasi.</p><div class="gb"><button class="gnext" data-act="gnext">Zacznij pokaz ${I('chev',2.6)}</button></div></div>`;
+  return `<div class="guide"><div class="gh"><span>Krok ${g} z ${GUIDE.length}</span><span class="dots">${GUIDE.map((_,i)=>`<i class="${i<g?'on':''}"></i>`).join('')}</span></div><h4>${cur.t}</h4><p>${cur.d}</p>
+  <div class="gb">${g<GUIDE.length?`<button class="gnext" data-act="gnext">Dalej: ${GUIDE[g].t} ${I('chev',2.6)}</button>`:`<button class="gnext" data-act="gstart">Pokaż od początku</button>`}</div></div>`;
+}
 
 /* ================= actions ================= */
 document.addEventListener('click',e=>{
@@ -810,22 +914,26 @@ document.addEventListener('click',e=>{
     case 'tab':S.tab=v;scr.scrollTop=0;renderPhone();if(b.dataset.scroll){setTimeout(()=>{const el=document.getElementById(b.dataset.scroll);if(el)scr.scrollTop=el.offsetTop-20},20)}save();break;
     case 'inbox':openSheet('Powiadomienia',inboxHtml(),'inbox');S.inbox.forEach(n=>n.read=true);save();renderPhone();break;
     case 'readAll':S.inbox.forEach(n=>n.read=true);save();openSheet('Powiadomienia',inboxHtml(),'inbox');renderPhone();break;
-    case 'closeSheet':closeSheet();break;
+    case 'closeSheet':closeSheet();if(!S.welcomed){S.welcomed=true;save()}break;
+    case 'welcomeOk':S.welcomed=true;save();closeSheet();break;
+    case 'slot':openSheet(slotBy(v).l,slotDetail(b.dataset.d,v),'slot');break;
+    case 'gstart':S.guide=0;/* fallthrough */
+    case 'gnext':{try{speechSynthesis.cancel()}catch(err){}S.playing=false;closeSheet();const g=S.guide||0;GUIDE[g].run();S.guide=g+1;S.tab='home';scr.scrollTop=0;save();renderAll();if(window.innerWidth<=900){document.getElementById('phone').scrollIntoView({behavior:'smooth'})}break;}
     case 'call':{
       const off=!S.device.online;
-      openSheet('Połączenie',`<div class="callbox"><div class="av ringing" style="background:#0F6B5C">${S.senior.call[0]}</div><div class="ttl" style="font-size:19px">${esc(S.senior.call)}</div><div class="sm">+48 41 345 67 89 · dzwonię…</div></div>
+      openSheet('Połączenie',`<div class="callbox"><div class="av ringing">${S.senior.call[0]}</div><div class="ttl" style="font-size:19px">${esc(S.senior.call)}</div><div class="sm">+48 41 345 67 89 · dzwonię…</div></div>
       <div class="sm" style="margin:16px 0 8px;text-align:center">Jak poszła rozmowa?</div>
-      <button class="btn b-teal" style="width:100%" data-act="callRes" data-v="ok">${off?'Mama mówi, że wszystko OK':'Mama zaraz weźmie leki'}</button>
+      <button class="btn b-teal" style="width:100%" data-act="callRes" data-v="ok">${S.slots.some(s=>['alert','due'].includes(slotState(today(),s).st))?'Mama zaraz weźmie leki':off?'Mama mówi, że wszystko OK':'Porozmawiałyśmy'}</button>
       <button class="btn b-line" style="width:100%;margin-top:8px" data-act="callRes" data-v="no">Nie odbiera</button>`,'call');
       break;}
     case 'callRes':{
       const day=today();const al=S.slots.find(s=>['alert','due'].includes(slotState(day,s).st));
-      if(v==='ok'){if(al){S.ack[day+al.k]={txt:`Rozmawiałaś z mamą o ${hm(nowMin())} — weźmie leki. Wstrzymaliśmy SMS do sąsiada.`};hlog('Telefon od Kasi – mama odebrała');speak('')}closeSheet();toast('Zapisano. Wstrzymaliśmy dalsze alarmy.')}
-      else{closeSheet();const nb=S.chain[1];if(al&&nb&&fire(day+al.k+'b')){hlog(`SMS do: ${nb.name} (poproszony ręcznie)`);S.ack[day+al.k]={txt:`Mama nie odbiera. Poprosiłaś: ${nb.name} — SMS wysłany ${hm(nowMin())}.`}}toast(nb?`Wysłano SMS do: ${nb.name}`:'Brak kolejnej osoby')}
+      if(v==='ok'){const a2=ackCall();closeSheet();toast(a2?'Zapisano. Wstrzymaliśmy dalsze alarmy.':'Rozmowa zapisana')}
+      else{closeSheet();const nb=S.chain[1];if(al&&nb&&fire(day+al.k+'b')){hlog(`SMS do: ${nb.name} (poproszony ręcznie)`);S.ack[day+al.k]={at:hm(nowMin()),txt:`Mama nie odbiera. Poprosiłaś: ${nb.name} — SMS wysłany ${hm(nowMin())}.`}}toast(nb?`Wysłano SMS do: ${nb.name}`:'Brak kolejnej osoby')}
       save();renderAll();break;}
-    case 'askNb':{const day=today();const nb=S.chain[1];if(nb){S.fired[day+v+'b']=1;S.ack[day+v]={txt:`Poprosiłaś: ${nb.name} o ${hm(nowMin())}. Dostał SMS z adresem i prośbą o zajrzenie.`};hlog(`SMS do: ${nb.name} – „proszę zajrzeć do p. ${S.senior.name}”`);toast(`SMS do: ${nb.name} wysłany`)}save();renderAll();break;}
+    case 'askNb':{const day=today();const nb=S.chain[1];if(nb){S.fired[day+v+'b']=1;S.ack[day+v]={at:hm(nowMin()),txt:`Poprosiłaś: ${nb.name} o ${hm(nowMin())}. Dostał SMS z adresem i prośbą o zajrzenie.`};hlog(`SMS do: ${nb.name} – „proszę zajrzeć do p. ${S.senior.gen||S.senior.name}”`);toast(`SMS do: ${nb.name} wysłany`)}save();renderAll();break;}
     case 'explain':openSheet('Co się dzieje?',`<div class="sm" style="margin-bottom:12px">Dawkę oznaczymy jako wyjaśnioną — nie będzie liczona jako pominięta, a alarmy ucichną.</div>${['Mama jest u lekarza','Mama wyszła, weźmie później','Lekarz kazał pominąć','Jest u nas / u rodziny'].map(t=>`<button class="btn b-line" style="width:100%;margin-bottom:8px;justify-content:flex-start" data-act="explained" data-v="${v}" data-t="${t}">${t}</button>`).join('')}`,'ex');break;
-    case 'explained':{const day=today();const t=b.dataset.t;if(t==='Mama wyszła, weźmie później'){S.ack[day+v]={txt:`Oznaczyłaś: mama wyszła, weźmie później (${hm(nowMin())}).`};S.fired[day+v+'b']=1}else{setRec(day,v,{st:'skipped',why:t});S.fired[day+v+'x']=1}hlog(`Rodzina: „${t}”`);closeSheet();toast('Zapisano');save();renderAll();break;}
+    case 'explained':{const day=today();const t=b.dataset.t;if(t==='Mama wyszła, weźmie później'){S.ack[day+v]={at:hm(nowMin()),txt:`Oznaczyłaś: mama wyszła, weźmie później (${hm(nowMin())}).`};S.fired[day+v+'b']=1}else{setRec(day,v,{st:'skipped',why:t});S.fired[day+v+'x']=1}hlog(`Rodzina: „${t}”`);closeSheet();toast('Zapisano');save();renderAll();break;}
     case 'tip':openSheet('Dozownik offline — co sprawdzić',`<div class="sm" style="line-height:1.6">1. Czy u mamy działa internet / router nie jest wyłączony?<br>2. Dozownik ma też modem LTE — brak sygnału zwykle mija sam w ciągu kilkunastu minut.<br>3. Czy dozownik jest w gniazdku? Bateria awaryjna wystarcza na ok. 48 h.<br>4. Zadzwoń do mamy i poproś, żeby zerknęła, czy świeci zielona lampka.<br><br><b>Ważne:</b> nawet offline dozownik dalej przypomina i wydaje leki o właściwych porach.</div>`);break;
     case 'order':{const m=S.meds.find(x=>x.id==v);openSheet('Rezerwacja w aptece',`<div class="sm" style="margin-bottom:10px">Apteki najbliżej mamy, które mają <b>${esc(m.name)} ${esc(m.dose)}</b>:</div>
       ${[['Apteka Pod Lipą','ul. Słowackiego 8 · 350 m','dziś od 16:00'],['Apteka Rodzinna','ul. Paderewskiego 21 · 900 m','jutro od 10:00']].map((p,i)=>`<button class="card" style="width:100%;text-align:left;display:block;margin-bottom:8px" data-act="reserve" data-v="${m.id}" data-p="${p[0]}" data-w="${p[2]}"><div class="ttl">${p[0]}</div><div class="xs">${p[1]} · odbiór ${p[2]}</div></button>`).join('')}
@@ -850,7 +958,7 @@ document.addEventListener('click',e=>{
     case 'quick':document.getElementById('msgTxt').value=b.textContent;break;
     case 'sendMsg':{const t=document.getElementById('msgTxt').value.trim();if(!t){toast('Napisz wiadomość');return}S.msgs.unshift({ts:S.now,text:t,heard:null});hlog('Nowa wiadomość od Kasi – dozownik mruga na niebiesko');speak('Masz nową wiadomość od Kasi. Naciśnij przycisk, aby odsłuchać.');toast('Wysłano do dozownika');save();renderAll();break;}
     case 'heard':{const m=S.msgs.find(x=>!x.heard);if(m){speak(`Wiadomość od Kasi: ${m.text.replace(/[^\p{L}\p{N}\s.,!?]/gu,'')}`);m.heard=`${dayLabel(S.now)} ${hm(nowMin())}`;hlog('Mama odsłuchała wiadomość');notify('ok','Mama odsłuchała Twoją wiadomość',`„${m.text}”`,{silent:false})}save();renderAll();break;}
-    case 'testSound':speak(`Pani ${S.senior.name}, to tylko próba dźwięku. Wszystko działa.`);hlog('Test dźwięku zlecony zdalnie');renderSim();toast('Odtworzono na dozowniku');break;
+    case 'testSound':speak(`Pani ${S.senior.voc||S.senior.name}, to tylko próba dźwięku. Wszystko działa.`);hlog('Test dźwięku zlecony zdalnie');renderSim();toast('Odtworzono na dozowniku');break;
     case 'tg':S.settings[v]=!S.settings[v];save();renderPhone();break;
     case 'invite':openSheet('Zaproś do opieki',`<div class="sm" style="margin-bottom:10px">Wyślij link osobie, która ma widzieć status mamy i dostawać alarmy.</div><div class="report" style="font-family:inherit">naczas.pl/z/HAL-7Q2K</div><div class="xs" style="margin-top:8px">Link ważny 48 h. Mama zobaczy na dozowniku, kto dołączył.</div>`);break;
     /* simulator */
@@ -864,7 +972,7 @@ document.addEventListener('click',e=>{
         notify('ok','Dozownik znów online',q?`Zsynchronizowano: ${q} ${q===1?'dawka wzięta':'dawki wzięte'} w czasie przerwy.`:'Połączenie przywrócone. Wszystko gra.');S.device.offSince=null}
       save();renderAll();break;}
     case 'sound':S.settings.sound=!S.settings.sound;if(!S.settings.sound)try{speechSynthesis.cancel()}catch(err){}save();renderSim();break;
-    case 'reset':try{speechSynthesis.cancel()}catch(err){}S=freshState();speechTxt='';save();closeSheet();renderAll();toast('Demo od nowa');break;
+    case 'reset':try{speechSynthesis.cancel()}catch(err){}S=freshState();S.welcomed=true;speechTxt='';save();closeSheet();renderAll();toast('Demo od nowa');break;
   }
 });
 document.addEventListener('change',e=>{
@@ -877,5 +985,6 @@ document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.act=
 
 setInterval(()=>{if(S.playing)advance(S.speed)},1000);
 renderAll();
+if(!S.welcomed)setTimeout(()=>openSheet('Witaj w NaCzas',welcomeHtml(),'welcome'),400);
 </script>
 </body>
